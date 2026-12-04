@@ -245,7 +245,7 @@ function hermanos(id){ const p = P(id); if (p[9] == null || !FA(p[9])) return [i
 /* ---------- Textos ---------- */
 const desconocido = s => /^(x|[?¿]+|)$/i.test((s || '').trim());
 const nombreDe = id => { const p = P(id); return desconocido(p[0]) ? 'N.' : p[0]; };
-const apellidosDe = id => P(id)[1] || '';
+const apellidosDe = id => /^[?¿\s]+$/.test(P(id)[1] || '') ? '' : (P(id)[1] || '');
 const completo = id => `${nombreDe(id)} ${apellidosDe(id)}`.trim();
 function añoCorto(s){
   if (!s || s === 'sí') return '';
@@ -1017,7 +1017,9 @@ function lamina(G, o){
   }
   const U = Math.sqrt(W * H) / 1000;            // unidad tipográfica del papel
   const m = Math.min(W, H) * 0.045;
-  const tfs = Math.max(16, 38 * U), sfs = tfs * 0.48, pfs = Math.max(6.5, 11 * U);
+  let tfs = Math.max(16, 38 * U);
+  const anchoT = ancho(titulo, tfs, 'bold', o.fam); if (anchoT > (W - 2 * m) * 0.94) tfs *= (W - 2 * m) * 0.94 / anchoT;
+  const sfs = Math.max(16, 38 * U) * 0.48, pfs = Math.max(6.5, 11 * U);
   const cabecera = m + tfs * 1.25 + (subtitulo ? sfs * 1.5 : 0) + tfs * 0.5;
   const pie = m + pfs * 2.6 + (o.leyenda && G.leyenda?.length ? pfs * 1.8 : 0);
   const aw = W - 2 * m, ah = H - cabecera - pie;
