@@ -243,7 +243,7 @@ function hijos(id, soloFam){ return familias(id).filter(f => soloFam == null || 
 function hermanos(id){ const p = P(id); if (p[9] == null || !FA(p[9])) return [id]; return hijosDe(p[9]); }
 
 /* ---------- Textos ---------- */
-const desconocido = s => /^(x|\?+|)$/i.test((s || '').trim());
+const desconocido = s => /^(x|[?¿]+|)$/i.test((s || '').trim());
 const nombreDe = id => { const p = P(id); return desconocido(p[0]) ? 'N.' : p[0]; };
 const apellidosDe = id => P(id)[1] || '';
 const completo = id => `${nombreDe(id)} ${apellidosDe(id)}`.trim();

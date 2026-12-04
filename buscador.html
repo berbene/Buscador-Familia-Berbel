@@ -335,7 +335,7 @@ function buscarFlexible(nom, ap1, ap2, variantes){
 
 /* ===== Presentación ===== */
 const P = id => D.p[id];
-const nombreCompleto = p => `${/^(x|\?+)$/i.test((p[0]||'').trim()) ? '[nombre desconocido]' : p[0]} ${p[1]}`.trim();
+const nombreCompleto = p => `${/^(x|[?¿]+)$/i.test((p[0]||'').trim()) ? '[nombre desconocido]' : p[0]} ${p[1]}`.trim();
 function años(p){
   const y = s => (s.match(/\d{4}/)||[''])[0];
   const n = y(p[3]) || y(p[5]), d = y(p[6]);
