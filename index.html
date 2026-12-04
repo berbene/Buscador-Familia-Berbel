@@ -76,6 +76,9 @@
   .compartir a,.compartir button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:0;font:inherit;font-size:.9rem;font-weight:bold;text-decoration:none;cursor:pointer;color:#fff}
   .compartir .wa{background:#1f8f4e}.compartir .fb{background:#1b5fc1}.compartir .cp{background:#6b6b66}
   .compartir a:hover,.compartir button:hover{filter:brightness(1.1)}
+  .crearArbol{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 0;padding:10px 14px;border-radius:8px;background:linear-gradient(135deg,#0a4744,#0f615d 55%,#1b7a74);color:#fff;text-decoration:none;font-size:.95rem}
+  .crearArbol:hover{filter:brightness(1.1)}
+  .arbolAviso{background:linear-gradient(135deg,#5a2a12,#7a3b1d 55%,#9a5530)}
   .foco{border:2px solid var(--acc);background:var(--accbg);padding:14px 16px}
   .foco h2{margin:0 0 6px;font-size:1.25rem}
   .foco dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:.95rem}
@@ -138,6 +141,7 @@
   <h1>Buscador de antepasados</h1>
   <p class="sub">Escribe el nombre y los apellidos de la persona que buscas. Si está en el árbol, verás a sus padres arriba y a sus hijos debajo. Pulsa en cualquier nombre para ver su ficha.</p>
   <a class="mapaAviso" href="apellido.html"><span>🗺️ <b>Nuevo:</b> ¿dónde viven hoy los Berbel? Descúbrelo en el mapa del apellido</span><span aria-hidden="true">→</span></a>
+  <a class="mapaAviso arbolAviso" href="arbol.html"><span>🌳 <b>Nuevo:</b> crea gratis tu árbol genealógico (abanico, corbata, libro familiar…) y descárgalo en PDF</span><span aria-hidden="true">→</span></a>
   <a class="mapaAviso canalAviso" href="https://whatsapp.com/channel/0029VbEFPha5vKABoM6AaX2I" target="_blank" rel="noopener"><span>📲 <b>Síguenos en WhatsApp:</b> recibe en tu móvil los nuevos artículos, antepasados y fotos antiguas</span><span aria-hidden="true">→</span></a>
   <p class="privacidad">🔒 <strong>Privacidad:</strong> de las personas que pueden estar vivas solo se muestra el nombre y sus vínculos familiares; de los menores de edad, ni siquiera el nombre. Si apareces en el árbol y quieres que se corrija o se retire tu nombre, pulsa sobre él y usa el formulario de tu ficha. <a id="enl-priv" href="#" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 
@@ -478,12 +482,15 @@ function barraCompartir(id, p){
   const fechas = n || d ? ` (${n || '?'}${d ? '–' + d : ''})` : '';
   const url = URL_BUSCADOR + '#p' + id;
   const txt = `He encontrado a ${nombreCompleto(p)}${fechas} en el buscador de antepasados de la familia Berbel 🌳 👉 ${url}`;
-  return `<div class="compartir" data-pid="${id}"><span class="lbl">¿Es de tu familia? Compártelo:</span>` +
+  return `<a class="crearArbol" href="arbol.html?p=${id}" data-arbol="${id}"><span>🌳 <b>Crea el árbol de ${esc(nombreCompleto(p))}</b> — abanico, corbata, descendientes, libro familiar… y descárgalo en PDF</span><span aria-hidden="true">→</span></a>` +
+    `<div class="compartir" data-pid="${id}"><span class="lbl">¿Es de tu familia? Compártelo:</span>` +
     `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" data-canal="whatsapp">💬 WhatsApp</a>` +
     `<a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}" target="_blank" rel="noopener" data-canal="facebook">Facebook</a>` +
     `<button type="button" class="cp" data-canal="copiar" data-url="${esc(url)}">🔗 Copiar enlace</button></div>`;
 }
 document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-arbol]');
+  if (a){ const p = P(+a.dataset.arbol); registrar('crear árbol', p ? nombreCompleto(p) : '', '', '#p' + a.dataset.arbol); return; }
   const b = e.target.closest('.compartir [data-canal]'); if (!b) return;
   const caja = b.closest('.compartir'), id = +caja.dataset.pid, p = P(id);
   registrar('compartir', p ? nombreCompleto(p) : '', b.dataset.canal, '#p' + id);

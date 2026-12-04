@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crea tu árbol genealógico · Familia Berbel</title>
+<meta name="description" content="Crea gratis el árbol genealógico de tu familia Berbel: ascendientes, descendientes, abanico, corbata, reloj de arena, libro familiar… y descárgalo en PDF o imagen para imprimir.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Familia Berbel">
+<meta property="og:title" content="Crea tu árbol genealógico · Familia Berbel">
+<meta property="og:description" content="Elige a tu antepasado, el tipo de gráfico y el estilo, y descarga tu árbol en PDF para imprimir o compartir. Gratis y sin registro.">
+<meta property="og:url" content="https://berbene.github.io/Buscador-Familia-Berbel/arbol.html">
+<style>
+  :root{--bg:#fbfaf7;--card:#fff;--ink:#222;--mut:#6b6b66;--line:#ddd9cf;--acc:#0f615d;--accbg:#e6f0ef;--acc2:#7a3b1d}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Georgia,"Times New Roman",serif}
+  header.top{background:linear-gradient(135deg,#0a4744,#0f615d 55%,#1b7a74);color:#fff;padding:14px 20px}
+  header.top h1{margin:0;font-size:1.45rem}
+  header.top p{margin:2px 0 0;opacity:.9;font-size:.92rem}
+  header.top a{color:#fff}
+  .app{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:0;min-height:calc(100vh - 70px)}
+  .panel{border-right:1px solid var(--line);background:var(--card);padding:14px 16px 40px;overflow:auto;max-height:calc(100vh - 70px);position:sticky;top:0}
+  .vista{padding:12px 16px;display:flex;flex-direction:column;min-width:0}
+  #ir-vista{display:none}
+  @media (max-width:900px){#ir-vista{display:block;position:fixed;right:14px;bottom:14px;z-index:5;font:inherit;padding:10px 16px;border:0;border-radius:24px;background:var(--acc);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .app{grid-template-columns:1fr}.panel{max-height:none;position:static;border-right:0;border-bottom:1px solid var(--line)}}
+  h2.paso{display:flex;align-items:center;gap:8px;font-size:1.02rem;margin:16px 0 8px}
+  h2.paso span{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-size:.85rem;align-items:center;justify-content:center;font-family:Arial,sans-serif}
+  .tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tipos label,.estilos label{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:8px;padding:6px 4px;cursor:pointer;font-size:.78rem;text-align:center;background:#fff;line-height:1.15}
+  .tipos label:has(input:checked),.estilos label:has(input:checked){border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;background:var(--accbg)}
+  .tipos input,.estilos input{position:absolute;opacity:0;pointer-events:none}
+  .tipos svg{width:54px;height:38px}
+  .estilos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .estilos .mues{width:100%;height:34px;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(0,0,0,.12)}
+  .estilos .mues i{display:block;width:14px;height:10px;border-radius:2px}
+  .campo{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--mut);margin:0 0 9px}
+  .campo input[type=text],.campo select{font:inherit;font-size:.95rem;color:var(--ink);padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+  .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chk{display:flex;gap:6px;align-items:center;font-size:.88rem;margin:4px 0;color:var(--ink)}
+  details.avz{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin-top:10px}
+  details.avz summary{cursor:pointer;font-weight:bold;color:var(--acc)}
+  #resultados{list-style:none;margin:4px 0 8px;padding:0;border:1px solid var(--line);border-radius:6px;max-height:240px;overflow:auto;background:#fff}
+  #resultados:empty{display:none}
+  #resultados li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:6px 9px;cursor:pointer;font-size:.9rem}
+  #resultados li+li{border-top:1px solid var(--line)}
+  #resultados li button:hover,#resultados li button:focus-visible{background:var(--accbg)}
+  #resultados small{display:block;color:var(--mut)}
+  .elegida{font-size:.92rem;padding:7px 9px;border-radius:6px;background:var(--accbg);margin:0 0 8px}
+  .barra{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+  .barra button,.acciones button{font:inherit;font-size:.9rem;padding:7px 12px;border:1px solid var(--acc);border-radius:6px;background:#fff;color:var(--acc);cursor:pointer}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .acciones button.pri{background:var(--acc);color:#fff}
+  .acciones button:disabled{opacity:.5;cursor:wait}
+  #aviso{font-size:.88rem;color:#8a4b00;background:#fff4e0;border-radius:6px;padding:6px 10px;margin:0 0 8px}
+  #aviso:empty{display:none}
+  #info{font-size:.85rem;color:var(--mut)}
+  .lienzo{flex:1;overflow:auto;border:1px solid var(--line);border-radius:8px;background:#e9e6df;padding:16px;min-height:420px;max-height:calc(100vh - 210px)}
+  .lienzo .hoja{margin:0 auto 16px;box-shadow:0 2px 10px rgba(0,0,0,.25);background:#fff;transform-origin:top left}
+  .lienzo .hoja svg{display:block;width:100%;height:100%}
+  #progreso{font-size:.9rem;color:var(--acc)}
+  .nota{font-size:.8rem;color:var(--mut);margin:6px 0}
+  #impresion{display:none}
+  @media print{
+    body>*:not(#impresion){display:none!important}
+    #impresion{display:block}
+    #impresion .ph{page-break-after:always;break-after:page;overflow:hidden}
+    #impresion .ph:last-child{page-break-after:auto;break-after:auto}
+    #impresion svg{display:block;width:100%;height:100%}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🌳 Crea tu árbol genealógico</h1>
+  <p>Elige a una persona del árbol de la familia Berbel, el tipo de gráfico y el estilo, y descárgalo gratis para imprimir o compartir. · <a href="./">← Volver al buscador</a></p>
+</header>
+<main class="app">
+  <section class="panel" aria-label="Opciones del gráfico">
+    <h2 class="paso"><span>1</span>¿De quién es el árbol?</h2>
+    <div id="elegida" class="elegida">Cargando el árbol…</div>
+    <div class="campo"><input type="text" id="q" placeholder="Escribe un nombre y apellidos (p. ej. Antonio Berbel Salmerón)" autocomplete="off" aria-label="Buscar persona"></div>
+    <ul id="resultados" aria-label="Resultados"></ul>
+
+    <h2 class="paso"><span>2</span>Tipo de gráfico</h2>
+    <div class="tipos" id="tipos"></div>
+    <p class="nota" id="desc-tipo"></p>
+
+    <h2 class="paso"><span>3</span>Estilo</h2>
+    <div class="estilos" id="estilos"></div>
+
+    <h2 class="paso"><span>4</span>Personalizar</h2>
+    <div class="campo" id="c-conyuge"><label for="conyuge">Cónyuge</label><select id="conyuge"></select></div>
+    <div class="campo"><label for="titulo">Título</label><input type="text" id="titulo" maxlength="120"></div>
+    <div class="campo"><label for="subtitulo">Subtítulo</label><input type="text" id="subtitulo" maxlength="160"></div>
+    <div class="fila">
+      <div class="campo"><label for="datos">Datos de cada persona</label>
+        <select id="datos">
+          <option value="nombre">Solo el nombre</option>
+          <option value="años">Años de nacimiento y defunción</option>
+          <option value="añoslugar">Años y lugares</option>
+          <option value="fechas">Fechas completas</option>
+          <option value="completo" selected>Fechas y lugares completos</option>
+        </select></div>
+      <div class="campo" id="c-gen"><label for="gen">Generaciones</label><select id="gen"></select></div>
+    </div>
+    <div class="campo" id="c-gendesc"><label for="gendesc">Generaciones de descendientes</label><select id="gendesc"></select></div>
+    <div class="fila">
+      <div class="campo"><label for="papel">Tamaño del papel</label>
+        <select id="papel">
+          <option value="auto">Automático (póster a medida)</option>
+          <option value="A4">A4 (21 × 29,7 cm)</option>
+          <option value="A3" selected>A3 (29,7 × 42 cm)</option>
+          <option value="A2">A2 (42 × 59,4 cm)</option>
+          <option value="A1">A1 (59,4 × 84,1 cm)</option>
+          <option value="A0">A0 (84,1 × 118,9 cm)</option>
+          <option value="carta">Carta (21,6 × 27,9 cm)</option>
+        </select></div>
+      <div class="campo"><label for="orient">Orientación</label>
+        <select id="orient"><option value="auto">La que mejor encaje</option><option value="h">Apaisada</option><option value="v">Vertical</option></select></div>
+    </div>
+    <div class="campo"><span>Cómo imprimirlo</span>
+      <label class="chk"><input type="radio" name="metodo" value="una" checked> <b>Una sola hoja</b> — para imprimir un póster en una copistería</label>
+      <label class="chk"><input type="radio" name="metodo" value="varias"> <b>Varias hojas A4</b> — para imprimir en casa y unirlas</label>
+    </div>
+
+    <details class="avz">
+      <summary>Opciones avanzadas</summary>
+      <div class="campo" id="c-dir"><label for="dir">Dirección del árbol</label>
+        <select id="dir"><option value="h">Horizontal (de izquierda a derecha)</option><option value="v">Vertical</option></select></div>
+      <div class="campo" id="c-apertura"><label for="apertura">Apertura del abanico</label>
+        <select id="apertura"><option value="180">Media circunferencia (180°)</option><option value="220">220°</option><option value="270">Tres cuartos (270°)</option></select></div>
+      <div class="campo"><label for="colorear">Color de los recuadros</label>
+        <select id="colorear">
+          <option value="rama">Por rama (paterna / materna)</option>
+          <option value="sexo">Por sexo (hombres / mujeres)</option>
+          <option value="generacion">Por generación</option>
+          <option value="uno">Un solo color</option>
+        </select></div>
+      <div class="fila">
+        <div class="campo"><label for="resaltar">Resaltar el apellido</label><input type="text" id="resaltar" value="Berbel" maxlength="40"></div>
+        <div class="campo"><label for="forma">Forma de los recuadros</label>
+          <select id="forma"><option value="redondo">Redondeados</option><option value="recto">Rectos</option><option value="pastilla">Ovalados</option><option value="sin">Sin recuadro</option></select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label for="letra">Tipo de letra</label>
+          <select id="letra"><option value="">La del estilo</option><option value="serif">Clásica (con remates)</option><option value="sans">Moderna (sin remates)</option></select></div>
+        <div class="campo"><label for="fondo">Fondo</label>
+          <select id="fondo"><option value="">El del estilo</option><option value="liso">Liso</option><option value="arbol">Con un árbol dibujado</option><option value="vineta">Pergamino envejecido</option></select></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label for="marco">Marco</label>
+          <select id="marco"><option value="">El del estilo</option><option value="doble">Doble línea</option><option value="simple">Línea sencilla</option><option value="adorno">Con esquinas adornadas</option><option value="ninguno">Sin marco</option></select></div>
+        <div class="campo"><label for="tamletra">Tamaño de letra</label>
+          <select id="tamletra"><option value="0.85">Pequeño</option><option value="1" selected>Normal</option><option value="1.2">Grande</option></select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="fotos"> Mostrar fotos (cuando las haya en el árbol)</label>
+      <label class="chk"><input type="checkbox" id="oficio"> Mostrar el oficio</label>
+      <label class="chk"><input type="checkbox" id="sosa"> Numerar los antepasados (sistema Sosa-Stradonitz)</label>
+      <label class="chk"><input type="checkbox" id="vacios" checked> Mostrar los huecos de antepasados desconocidos</label>
+      <label class="chk"><input type="checkbox" id="conyuges" checked> Mostrar cónyuges en los descendientes</label>
+      <label class="chk"><input type="checkbox" id="estad" checked> Añadir resumen (personas, generaciones, % de antepasados encontrados)</label>
+      <label class="chk"><input type="checkbox" id="leyenda" checked> Añadir leyenda de colores</label>
+    </details>
+  </section>
+
+  <section class="vista" aria-label="Vista previa">
+    <div class="acciones">
+      <button class="pri" id="b-pdf">⬇️ Descargar PDF</button>
+      <button id="b-png">🖼️ Descargar imagen</button>
+      <button id="b-imp">🖨️ Imprimir</button>
+      <button id="b-enlace">🔗 Copiar enlace</button>
+      <button id="b-wa">💬 Enviar por WhatsApp</button>
+      <span id="progreso" role="status"></span>
+    </div>
+    <div id="aviso" role="status"></div>
+    <div class="barra">
+      <button id="z-menos" title="Alejar">−</button><button id="z-mas" title="Acercar">+</button><button id="z-ajustar">Ajustar a la pantalla</button>
+      <span id="info"></span>
+    </div>
+    <div class="lienzo" id="lienzo"></div>
+    <p class="nota">De las personas que pueden estar vivas solo aparece el nombre, y los menores de edad no aparecen. Los datos proceden del árbol de la familia Berbel; si ves algún error, avísanos desde la ficha de la persona en el <a href="./">buscador</a>. <a href="https://familiaberbel.org/privacidad/" target="_blank" rel="noopener">Aviso legal y privacidad</a>.</p>
+  </section>
+</main>
+<button id="ir-vista" onclick="document.querySelector('.vista').scrollIntoView({behavior:'smooth'})">🌳 Ver mi árbol ↓</button>
+<div id="impresion"></div>
+
+<!--DATOS_INCRUSTADOS-->
+<script>
+/*FUENTES*/
+</script>
+<script>
+'use strict';
+/* =====================================================================
+   Generador de árboles genealógicos · familiaberbel.org
+   Usa los mismos datos (ya filtrados por privacidad) que el buscador.
+   Persona: [nombre, apellidos, sexo, nac., lugar nac., bautismo, defunción, lugar def., oficio, famc, fams, alias, estado, ficha]
+   Familia: [marido, mujer, fecha boda, lugar boda, hijos, ficha]
+   ===================================================================== */
+const URL_BASE = 'https://berbene.github.io/Buscador-Familia-Berbel/';
+const REGISTRO = {
+  url: 'https://docs.google.com/forms/d/e/1FAIpQLSdW1cQWRKXvJQs_Gao7BJ_pKf_Peb9Z9AOFFjI9bCr28ErpPA/formResponse',
+  tipo: 'entry.841641286', detalle: 'entry.934626017', resultados: 'entry.1421759375', pagina: 'entry.1656308667',
+};
+function registrar(tipo, detalle='', resultados='', pagina=''){
+  if (!REGISTRO.url || location.protocol === 'file:') return;
+  try {
+    const d = new URLSearchParams({[REGISTRO.tipo]: tipo, [REGISTRO.detalle]: String(detalle).slice(0,300),
+      [REGISTRO.resultados]: String(resultados), [REGISTRO.pagina]: String(pagina).slice(0,200)});
+    fetch(REGISTRO.url, {method:'POST', mode:'no-cors', body:d, keepalive:true}).catch(()=>{});
+  } catch(e){}
+}
+
+/* ---------- Datos ---------- */
+let D = null;
+const PUBLICA = 0, PROTEGIDA = 1;
+async function cargarDatos(){
+  let b64 = window.DATOS_GZ_B64;
+  if (!b64){
+    const r = await fetch('index.html', {cache:'no-cache'});
+    const t = await r.text();
+    const m = t.match(/window\.DATOS_GZ_B64="([^"]+)"/);
+    if (!m) throw new Error('No se encontraron los datos');
+    b64 = m[1];
+  }
+  const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  D = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+const P = id => D.p[id];
+const FA = id => D.f[id];
+const visible = id => id != null && D.p[id] && (D.p[id][12] === PUBLICA || D.p[id][12] === PROTEGIDA);
+const publica = id => visible(id) && D.p[id][12] === PUBLICA;
+function padres(id){
+  const p = P(id); if (!p || p[9] == null) return [null, null];
+  const f = FA(p[9]); if (!f) return [null, null];
+  return [visible(f[0]) ? f[0] : null, visible(f[1]) ? f[1] : null];
+}
+function familias(id){ return (P(id)[10] || []).filter(f => FA(f)); }
+function conyugeEn(id, f){ const x = FA(f); const o = x[0] === id ? x[1] : x[0]; return visible(o) ? o : null; }
+function añoOrden(id){ const p = P(id); const s = (p[3] || p[5] || ''); const m = s.match(/\d{4}/); return m ? +m[0] : 9999; }
+function hijosDe(f){ return (FA(f)[4] || []).filter(visible).sort((a,b) => añoOrden(a) - añoOrden(b)); }
+function hijos(id, soloFam){ return familias(id).filter(f => soloFam == null || f === soloFam).flatMap(hijosDe); }
+function hermanos(id){ const p = P(id); if (p[9] == null || !FA(p[9])) return [id]; return hijosDe(p[9]); }
+
+/* ---------- Textos ---------- */
+const desconocido = s => /^(x|\?+|)$/i.test((s || '').trim());
+const nombreDe = id => { const p = P(id); return desconocido(p[0]) ? 'N.' : p[0]; };
+const apellidosDe = id => P(id)[1] || '';
+const completo = id => `${nombreDe(id)} ${apellidosDe(id)}`.trim();
+function añoCorto(s){
+  if (!s || s === 'sí') return '';
+  const ys = s.match(/\d{4}/g); if (!ys) return '';
+  if (/^entre/.test(s) && ys.length > 1) return ys[0] + '/' + ys[1].slice(2);
+  if (/^h\./.test(s)) return 'h. ' + ys[0];
+  if (/^antes/.test(s)) return 'a. ' + ys[0];
+  if (/^después/.test(s)) return 'd. ' + ys[0];
+  return ys[0];
+}
+function lugarCorto(l, nivel){
+  if (!l) return '';
+  const partes = l.split(',').map(x => x.trim()).filter(Boolean);
+  return partes.slice(0, nivel).join(', ');
+}
+function vida(id){
+  const p = P(id); if (p[12] !== PUBLICA) return '';
+  const n = añoCorto(p[3]) || añoCorto(p[5]), d = añoCorto(p[6]);
+  if (!n && !d && p[6] !== 'sí') return '';
+  return `${n || '?'}–${d || (p[6] ? '?' : '')}`;
+}
+/* Líneas de datos según la opción elegida. compacto: 0 normal, 1 reducido, 2 mínimo */
+function datosDe(id, modo, compacto, oficio){
+  const p = P(id); if (p[12] !== PUBLICA || modo === 'nombre') return [];
+  if (modo === 'años' || compacto >= 2){ const v = vida(id); return v ? [v] : []; }
+  const out = [];
+  const nac = p[3] || p[5], tag = p[3] ? 'n.' : 'bt.';
+  const lnac = p[4], ldef = p[7];
+  const fecha = s => (modo === 'años' || modo === 'añoslugar' || compacto >= 1) ? añoCorto(s) : s;
+  const lugar = l => (modo === 'años' || modo === 'fechas') ? '' : lugarCorto(l, (modo === 'completo' && compacto === 0) ? 2 : 1);
+  const lin = (t, f, l) => { const x = [fecha(f), lugar(l)].filter(Boolean).join(', '); if (x) out.push(`${t} ${x}`); };
+  lin(tag, nac, lnac);
+  if (p[6] === 'sí'){ const l = lugar(ldef); out.push('† ' + (l || (p[2] === 'F' ? 'fallecida' : 'fallecido'))); }
+  else lin('†', p[6], ldef);
+  if (oficio && p[8] && compacto === 0) out.push(p[8]);
+  return out;
+}
+
+/* ---------- Estilos ---------- */
+const ESTILOS = {
+  pergamino:{nombre:'Pergamino', fondo:'#f8f3e6', tinta:'#3b2f22', acento:'#8a5a2b', linea:'#9c8462', a:'#e6d6b4', b:'#ecd4c8', uno:'#ece2cb', res:'#c9a46a', vacio:'#efe8d8', marco:'doble', letra:'serif', deco:'vineta'},
+  escudo:{nombre:'Escudo Berbel', fondo:'#f3f7f6', tinta:'#123b39', acento:'#0f615d', linea:'#6e9c98', a:'#d3e7e3', b:'#ece4cf', uno:'#dfece9', res:'#e3c56c', vacio:'#e8efed', marco:'adorno', letra:'serif', deco:'liso'},
+  clasico:{nombre:'Clásico B/N', fondo:'#ffffff', tinta:'#111111', acento:'#111111', linea:'#555555', a:'#ffffff', b:'#ffffff', uno:'#ffffff', res:'#d6d6d6', vacio:'#ffffff', marco:'doble', letra:'serif', deco:'liso', bn:true},
+  moderno:{nombre:'Moderno', fondo:'#ffffff', tinta:'#1f2937', acento:'#2563eb', linea:'#94a3b8', a:'#dbeafe', b:'#fce7f3', uno:'#eef2f7', res:'#fde68a', vacio:'#f5f7fa', marco:'ninguno', letra:'sans', deco:'liso'},
+  primavera:{nombre:'Primavera', fondo:'#fbfaf3', tinta:'#2f3a2f', acento:'#4f7a3f', linea:'#9bb08f', a:'#dcebcc', b:'#f6ddd4', uno:'#e8f0de', res:'#f1cf6f', vacio:'#f1f3ea', marco:'simple', letra:'serif', deco:'arbol'},
+  noche:{nombre:'Nocturno', fondo:'#1d2433', tinta:'#f3ecda', acento:'#d4b26a', linea:'#8a93a6', a:'#2d3b57', b:'#4a3348', uno:'#323b50', res:'#8f7330', vacio:'#252c3c', marco:'adorno', letra:'serif', deco:'liso'},
+};
+const TIPOS = [
+  ['corbata','Corbata','La persona en el centro junto a su cónyuge, los antepasados de cada uno a ambos lados y los hijos debajo. Muy equilibrado para colgar en la pared.'],
+  ['cercana','Familia cercana','Abuelos, padres, hermanos, cónyuge e hijos de la persona.'],
+  ['ancestros','Ascendientes','Todos los antepasados de la persona, generación a generación.'],
+  ['descendientes','Descendientes','Hijos, nietos, bisnietos… de la persona, con sus cónyuges.'],
+  ['reloj','Reloj de arena','Antepasados arriba y descendientes abajo de la misma persona.'],
+  ['circular','Circular','Los antepasados en círculos alrededor de la persona.'],
+  ['abanico','Abanico','Los antepasados en forma de abanico. Muy vistoso para enmarcar.'],
+  ['todos','Todos en uno','Todos los parientes que descienden de los abuelos o bisabuelos: tíos, primos, sobrinos…'],
+  ['libro','Libro familiar','Un libro en PDF con portada, árbol, una ficha por antepasado (fechas, notas y fuentes) e índice de nombres.'],
+];
+const ICONOS = {
+  corbata:'<rect x="21" y="16" width="12" height="7"/><rect x="3" y="4" width="11" height="6"/><rect x="3" y="28" width="11" height="6"/><rect x="40" y="4" width="11" height="6"/><rect x="40" y="28" width="11" height="6"/><path d="M14 7h4v24h-4M18 19h3M40 7h-4v24h4M36 19h-3" fill="none"/>',
+  cercana:'<rect x="6" y="2" width="16" height="7"/><rect x="32" y="2" width="16" height="7"/><rect x="2" y="16" width="14" height="7"/><rect x="20" y="16" width="14" height="7"/><rect x="38" y="16" width="14" height="7"/><rect x="20" y="30" width="14" height="7"/><path d="M14 9v3h26V9M27 12v4M27 23v7" fill="none"/>',
+  ancestros:'<rect x="2" y="15" width="13" height="7"/><rect x="21" y="6" width="13" height="7"/><rect x="21" y="25" width="13" height="7"/><rect x="40" y="1" width="12" height="6"/><rect x="40" y="10" width="12" height="6"/><rect x="40" y="22" width="12" height="6"/><rect x="40" y="31" width="12" height="6"/><path d="M15 18h3V9h3M18 18v10h3M34 9h3V4h3M37 9v4h3M34 28h3v-3h3M37 28v6h3" fill="none"/>',
+  descendientes:'<rect x="20" y="1" width="14" height="7"/><rect x="4" y="15" width="13" height="7"/><rect x="37" y="15" width="13" height="7"/><rect x="0" y="30" width="10" height="7"/><rect x="12" y="30" width="10" height="7"/><rect x="37" y="30" width="13" height="7"/><path d="M27 8v4H10v3M27 12h16v3M10 22v4H5v4M10 26h7v4M43 22v8" fill="none"/>',
+  reloj:'<rect x="20" y="16" width="14" height="6"/><rect x="5" y="1" width="12" height="6"/><rect x="37" y="1" width="12" height="6"/><rect x="5" y="31" width="12" height="6"/><rect x="37" y="31" width="12" height="6"/><path d="M27 16v-4H11V7M27 12h16V7M27 22v4H11v5M27 26h16v5" fill="none"/>',
+  circular:'<circle cx="27" cy="19" r="5"/><circle cx="27" cy="19" r="11" fill="none"/><circle cx="27" cy="19" r="17" fill="none"/><path d="M27 2v34M10 19h34" fill="none"/>',
+  abanico:'<path d="M27 34a5 5 0 0 1 0 0M10 34a17 17 0 0 1 34 0M16 34a11 11 0 0 1 22 0M22 34a5 5 0 0 1 10 0M27 17v12M15 22l8 8M39 22l-8 8" fill="none"/><path d="M4 34a23 23 0 0 1 46 0" fill="none"/>',
+  todos:'<rect x="20" y="1" width="14" height="6"/><rect x="2" y="13" width="10" height="6"/><rect x="15" y="13" width="10" height="6"/><rect x="29" y="13" width="10" height="6"/><rect x="42" y="13" width="10" height="6"/><rect x="0" y="27" width="8" height="6"/><rect x="10" y="27" width="8" height="6"/><rect x="23" y="27" width="8" height="6"/><rect x="36" y="27" width="8" height="6"/><rect x="46" y="27" width="8" height="6"/>',
+  libro:'<path d="M4 6c8-3 15-2 23 3 8-5 15-6 23-3v27c-8-3-15-2-23 3-8-5-15-6-23-3z" fill="none"/><path d="M27 9v27" fill="none"/><path d="M9 13h12M9 18h12M9 23h9M33 13h12M33 18h12M33 23h9" fill="none"/>',
+};
+
+/* ---------- Medición de textos ---------- */
+const FAMILIA = {serif:'Crimson Text', sans:'Source Sans 3'};
+const FAMILIA_CSS = {serif:"'Crimson Text',Georgia,serif", sans:"'Source Sans 3',Arial,sans-serif"};
+const ctxMed = document.createElement('canvas').getContext('2d');
+function ancho(t, fs, peso, fam, cursiva){
+  ctxMed.font = `${cursiva ? 'italic ' : ''}${peso === 'bold' ? 'bold ' : ''}${fs}px "${fam}"`;
+  return ctxMed.measureText(t).width;
+}
+function partir(t, w, fs, peso, fam, cursiva, max=4){
+  const pal = String(t || '').split(/\s+/).filter(Boolean); const out = []; let cur = '';
+  for (const p of pal){
+    const prueba = cur ? cur + ' ' + p : p;
+    if (!cur || ancho(prueba, fs, peso, fam, cursiva) <= w) cur = prueba;
+    else { out.push(cur); cur = p; }
+  }
+  if (cur) out.push(cur);
+  if (out.length > max){ const r = out.slice(0, max); r[max-1] = recortar(r[max-1] + '…', w, fs, peso, fam, cursiva); return r; }
+  return out.map(l => ancho(l, fs, peso, fam, cursiva) > w ? recortar(l, w, fs, peso, fam, cursiva) : l);
+}
+function recortar(t, w, fs, peso, fam, cursiva){
+  if (ancho(t, fs, peso, fam, cursiva) <= w) return t;
+  while (t.length > 2 && ancho(t + '…', fs, peso, fam, cursiva) > w) t = t.slice(0, -1).replace(/[…]$/, '');
+  return t.replace(/…$/, '') + '…';
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Opciones ---------- */
+const $ = id => document.getElementById(id);
+const O = () => {
+  const est = ESTILOS[document.querySelector('input[name=estilo]:checked')?.value || 'pergamino'];
+  const letra = $('letra').value || est.letra;
+  return {
+    tipo: document.querySelector('input[name=tipo]:checked')?.value || 'ancestros',
+    estiloId: document.querySelector('input[name=estilo]:checked')?.value || 'pergamino',
+    est, fam: FAMILIA[letra], famCss: FAMILIA_CSS[letra], letra,
+    datos: $('datos').value, gen: +$('gen').value, gendesc: +$('gendesc').value,
+    papel: $('papel').value, orient: $('orient').value,
+    metodo: document.querySelector('input[name=metodo]:checked').value,
+    dir: $('dir').value, apertura: +$('apertura').value, colorear: $('colorear').value,
+    resaltar: $('resaltar').value.trim(), forma: $('forma').value,
+    fondo: $('fondo').value || est.deco, marco: $('marco').value || est.marco,
+    k: +$('tamletra').value,
+    fotos: $('fotos').checked, oficio: $('oficio').checked, sosa: $('sosa').checked, vacios: $('vacios').checked,
+    conyuges: $('conyuges').checked, estad: $('estad').checked, leyenda: $('leyenda').checked,
+    titulo: $('titulo').value.trim(), subtitulo: $('subtitulo').value.trim(),
+    conyuge: $('conyuge').value === '' ? null : +$('conyuge').value,
+  };
+};
+let PERSONA = null, tituloTocado = false, subtituloTocado = false;
+function norm(s){ return (s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[()]/g,' ').replace(/\s+/g,' ').trim(); }
+function resaltado(id, o){
+  if (!o.resaltar) return false;
+  const q = norm(o.resaltar); return q && norm(apellidosDe(id)).split(' ').includes(q.split(' ')[0]) && norm(apellidosDe(id)).includes(q);
+}
+
+/* ---------- Recuadros de persona ---------- */
+/* Devuelve {w,h,id,lines,...}. ctx: {nivel, rama, compacto, extra:[líneas], sosa, ancho} */
+function caja(id, o, c){
+  const fs = 10 * o.k * (c.escala || 1);
+  const fam = o.fam, w = c.ancho;
+  const pad = fs * 0.55;
+  const foto = o.fotos && c.compacto < 2 ? (P(id)[13]?.im?.[0] || 'sin') : null;
+  const fw = foto ? fs * 3.6 : 0;
+  const tw = w - 2 * pad - (fw ? fw + pad * 0.7 : 0);
+  const L = [];
+  const nfs = fs * (c.compacto >= 2 ? 0.95 : c.compacto === 1 ? 1.0 : 1.1);
+  if (c.compacto >= 2) partir(completo(id), tw, nfs, 'bold', fam, false, 3).forEach(t => L.push({t, fs:nfs, b:true}));
+  else {
+    partir(nombreDe(id), tw, nfs, 'bold', fam, false, 2).forEach(t => L.push({t, fs:nfs, b:true}));
+    partir(apellidosDe(id), tw, nfs, 'bold', fam, false, 2).forEach(t => L.push({t, fs:nfs, b:true}));
+  }
+  const dfs = fs * (c.compacto >= 2 ? 0.8 : 0.86);
+  for (const d of datosDe(id, o.datos, c.compacto, o.oficio)) partir(d, tw, dfs, '', fam, false, 2).forEach(t => L.push({t, fs:dfs}));
+  for (const e of (c.extra || [])) partir(e, tw, dfs, '', fam, true, 2).forEach(t => L.push({t, fs:dfs, i:true}));
+  if (P(id)[12] === PROTEGIDA && c.compacto < 2 && o.datos !== 'nombre') L.push({t:'datos protegidos', fs:dfs*0.92, i:true, gris:true});
+  const th = L.reduce((s, l) => s + l.fs * 1.16, 0);
+  const h = Math.max(th + 2 * pad, fw ? fw + 2 * pad : 0, c.minH || 0);
+  return {id, w, h, L, pad, fw, foto, c};
+}
+function colorCaja(n, o){
+  const e = o.est;
+  if (n.vacio) return e.vacio;
+  if (n.id != null && resaltado(n.id, o)) return e.res;
+  if (o.colorear === 'uno') return e.uno;
+  if (o.colorear === 'sexo'){ const s = P(n.id)[2]; return s === 'F' ? e.b : s === 'M' ? e.a : e.uno; }
+  if (o.colorear === 'generacion'){ const g = Math.abs(n.gen || 0); return mezcla(e.uno, e.a, Math.min(1, g / 6)); }
+  return n.rama === 'm' ? e.b : n.rama === 'p' ? e.a : e.uno;
+}
+function mezcla(a, b, t){
+  const h = x => [1,3,5].map(i => parseInt(x.slice(i, i+2), 16));
+  const A = h(a), B = h(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+function radio(o, h){ return o.forma === 'recto' ? 0 : o.forma === 'pastilla' ? Math.min(h / 2, 40) : o.forma === 'sin' ? 0 : 5 * o.k; }
+function dibujarCaja(n, x, y, o, S){
+  const e = o.est;
+  if (n.invisible) return;
+  if (n.vacio){
+    if (!o.vacios) return;
+    S.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(n.w)}" height="${f(n.h)}" rx="${radio(o,n.h)}" fill="none" stroke="${e.linea}" stroke-width="0.7" stroke-dasharray="3 3"/>`);
+    return;
+  }
+  const res = n.id != null && resaltado(n.id, o);
+  const color = colorCaja(n, o);
+  const borde = n.foco ? e.acento : res ? e.acento : e.linea;
+  const gr = n.foco ? 2.2 : res ? 1.4 : 0.8;
+  if (o.forma === 'sin'){
+    S.push(`<line x1="${f(x)}" y1="${f(y+n.h)}" x2="${f(x+n.w)}" y2="${f(y+n.h)}" stroke="${borde}" stroke-width="${gr}"/>`);
+  } else {
+    S.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(n.w)}" height="${f(n.h)}" rx="${f(radio(o,n.h))}" fill="${color}" stroke="${borde}" stroke-width="${gr}"${n.stub ? ' stroke-dasharray="4 2"' : ''}/>`);
+  }
+  let tx = x + n.w / 2;
+  if (n.fw){
+    const fx = x + n.pad, fy = y + (n.h - n.fw) / 2;
+    S.push(silueta(fx, fy, n.fw, e, P(n.id)[2]));
+    if (n.foto !== 'sin'){
+      const cid = 'c' + (++CLIP);
+      S.push(`<clipPath id="${cid}"><rect x="${f(fx)}" y="${f(fy)}" width="${f(n.fw)}" height="${f(n.fw)}" rx="${f(n.fw*0.12)}"/></clipPath><image href="${esc(FOTOS[n.foto] || n.foto)}" x="${f(fx)}" y="${f(fy)}" width="${f(n.fw)}" height="${f(n.fw)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>`);
+    }
+    tx = x + n.pad + n.fw + (n.w - n.pad - n.fw) / 2;
+  }
+  if (n.sosa){
+    const fs = 6.5 * o.k * (n.c.escala || 1);
+    S.push(`<text x="${f(x + 3)}" y="${f(y + fs + 1)}" font-size="${f(fs)}" fill="${e.acento}" font-family="${o.famCss}">${n.sosa}</text>`);
+  }
+  const th = n.L.reduce((s, l) => s + l.fs * 1.16, 0);
+  let cy = y + (n.h - th) / 2;
+  for (const l of n.L){
+    cy += l.fs * 1.16;
+    S.push(`<text x="${f(tx)}" y="${f(cy - l.fs * 0.3)}" text-anchor="middle" font-size="${f(l.fs)}"${l.b ? ' font-weight="bold"' : ''}${l.i ? ' font-style="italic"' : ''} fill="${l.gris ? e.linea : e.tinta}" font-family="${o.famCss}">${esc(l.t)}</text>`);
+  }
+}
+function silueta(x, y, s, e, sexo){
+  const c = e.linea;
+  return `<g opacity="0.55"><rect x="${f(x)}" y="${f(y)}" width="${f(s)}" height="${f(s)}" rx="${f(s*0.12)}" fill="${e.fondo}" stroke="${c}" stroke-width="0.5"/>` +
+    `<circle cx="${f(x+s/2)}" cy="${f(y+s*0.38)}" r="${f(s*0.18)}" fill="${c}"/>` +
+    `<path d="M${f(x+s*0.16)},${f(y+s)} C${f(x+s*0.2)},${f(y+s*0.62)} ${f(x+s*0.8)},${f(y+s*0.62)} ${f(x+s*0.84)},${f(y+s)} Z" fill="${c}"/></g>`;
+}
+let CLIP = 0; const FOTOS = {};
+const f = v => (Math.round(v * 100) / 100).toString();
+
+/* ---------- Motor de árboles (ramas que no se pisan) ---------- */
+/* nodo: {w,h, kids:[], vacio?, invisible?}. dir: right|left|down|up */
+function disponer(raiz, dir, gapB, gapD, apilar){
+  const niveles = [];
+  (function rec(n, d){ n.d = d; (niveles[d] = niveles[d] || []).push(n); n.kids.forEach(k => rec(k, d + 1)); })(raiz, 0);
+  const H = dir === 'right' || dir === 'left';
+  const prof = n => H ? n.w : n.h, anch = n => H ? n.h : n.w;
+  const tam = niveles.map(l => Math.max(0, ...l.map(prof)));
+  const pos = []; let acc = 0; tam.forEach((s, i) => { pos[i] = acc; acc += s + (s > 0 ? gapD : 0); });
+  const paso = (tam[tam.length - 1] || 40) + gapD;
+  const posL = L => L < pos.length ? pos[L] : pos[pos.length - 1] + (L - pos.length + 1) * paso;
+  const libre = [];
+  const lib = L => libre[L] ?? -Infinity;
+  const nivelesEn = (y0, y1) => { const r = []; for (let L = 0; posL(L) < y1; L++) if (posL(L) + (tam[L] ?? paso) > y0) r.push(L); return r; };
+  // "apilar": en los árboles hacia abajo, los hijos sin descendencia se ponen en columna bajo su padre
+  const apilable = n => apilar && dir === 'down' && n.kids.length >= 2 && n.kids.every(k => !k.kids.length && !k.invisible);
+  const sub = n => { const r = []; (function q(m){ r.push(m); m.kids.forEach(q); })(n); return r; };
+  const anchB = n => n.pila ? n.pila.W : anch(n);
+  function colocar(n){
+    if (apilable(n)){
+      const ind = 14, sep = 6;
+      const W = Math.max(n.w, ind + Math.max(...n.kids.map(k => k.w)));
+      let y = posL(n.d + 1); const ys = n.kids.map(k => { const r = y; y += k.h + sep; return r; });
+      const lv = nivelesEn(posL(n.d), y);
+      const izq = Math.max(...lv.map(lib)); const x0 = izq === -Infinity ? 0 : izq;
+      n.pila = {W, ind, lv}; n.b = x0 + W / 2;
+      n.kids.forEach((k, i) => { k.yPila = ys[i]; k.b = x0 + ind + k.w / 2; k.enPila = true; });
+      lv.forEach(L => libre[L] = Math.max(lib(L), x0 + W + gapB));
+      return;
+    }
+    if (!n.kids.length){
+      n.b = (lib(n.d) === -Infinity ? 0 : lib(n.d)) + anch(n) / 2;
+    } else {
+      n.kids.forEach(colocar);
+      n.b = (n.kids[0].b + n.kids[n.kids.length - 1].b) / 2;
+      const min = lib(n.d) === -Infinity ? -Infinity : lib(n.d) + anchB(n) / 2;
+      if (n.b < min){ const dlt = min - n.b; sub(n).forEach(m => m.b += dlt); }
+    }
+    for (const m of sub(n)){
+      if (m.enPila) continue;
+      const fin = m.b + anchB(m) / 2 + (m.invisible ? 0 : (m.gap ?? gapB));
+      if (m.pila) m.pila.lv.forEach(L => libre[L] = Math.max(lib(L), fin));
+      else libre[m.d] = Math.max(lib(m.d), fin);
+    }
+  }
+  colocar(raiz);
+  // coordenadas
+  for (const l of niveles) for (const n of l){
+    const d = pos[n.d], s = tam[n.d];
+    if (dir === 'right'){ n.x = d; n.y = n.b - n.h / 2; }
+    else if (dir === 'left'){ n.x = -d - n.w; n.y = n.b - n.h / 2; }
+    else if (dir === 'down'){
+      if (n.enPila){ n.y = n.yPila; n.x = n.b - n.w / 2; }
+      else if (n.pila){ n.y = d; n.x = n.b - n.pila.W / 2; }
+      else { n.y = d; n.x = n.b - n.w / 2; }
+    }
+    else { n.y = -d - n.h; n.x = n.b - n.w / 2; }
+    const md = d + s + gapD / 2;
+    n.mid = (dir === 'right' || dir === 'down') ? md : -md;
+  }
+  return {raiz, niveles, todos: niveles.flat(), dir};
+}
+function conectores(T, o, S, saltarRaiz){
+  const e = o.est; const d = [];
+  for (const n of T.todos){
+    if (n.invisible && !n.kids.length) continue;
+    const ks = n.kids.filter(k => !k.invisible && !(k.vacio && !o.vacios));
+    if (!ks.length || n.invisible) continue;
+    if (T.dir === 'right' || T.dir === 'left'){
+      const px = T.dir === 'right' ? n.x + n.w : n.x, mx = n.mid, cy = n.y + n.h / 2;
+      const ys = ks.map(k => k.y + k.h / 2).concat([cy]);
+      d.push(`M${f(px)},${f(cy)}H${f(mx)}M${f(mx)},${f(Math.min(...ys))}V${f(Math.max(...ys))}`);
+      ks.forEach(k => d.push(`M${f(mx)},${f(k.y + k.h / 2)}H${f(T.dir === 'right' ? k.x : k.x + k.w)}`));
+    } else if (n.pila){
+      const lx = n.x + n.pila.ind / 2, ult = ks[ks.length - 1];
+      d.push(`M${f(lx)},${f(n.y + n.h)}V${f(ult.y + ult.h / 2)}`);
+      ks.forEach(k => d.push(`M${f(lx)},${f(k.y + k.h / 2)}H${f(k.x)}`));
+    } else {
+      const py = T.dir === 'down' ? n.y + n.h : n.y, my = n.mid, cx = n.x + n.w / 2;
+      const xs = ks.map(k => k.x + k.w / 2).concat([cx]);
+      d.push(`M${f(cx)},${f(py)}V${f(my)}M${f(Math.min(...xs))},${f(my)}H${f(Math.max(...xs))}`);
+      ks.forEach(k => d.push(`M${f(k.x + k.w / 2)},${f(my)}V${f(T.dir === 'down' ? k.y : k.y + k.h)}`));
+    }
+  }
+  if (d.length) S.push(`<path d="${d.join('')}" fill="none" stroke="${e.linea}" stroke-width="${f(0.9 * o.k)}"/>`);
+}
+function mover(T, dx, dy){ const H = T.dir === 'right' || T.dir === 'left'; for (const n of T.todos){ n.x += dx; n.y += dy; if (n.mid != null) n.mid += H ? dx : dy; } }
+function limites(nodos){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const n of nodos){ if (n.invisible || (n.vacio && n.ocultoVacio)) continue; x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + n.w); y1 = Math.max(y1, n.y + n.h); }
+  return {x0, y0, x1, y1};
+}
+
+/* ---------- Árbol de antepasados (nodos) ---------- */
+function compactoPorNivel(g, gens){ return g >= 6 || (gens >= 7 && g >= 5) ? 2 : g >= 4 ? 1 : 0; }
+function arbolAntepasados(id, gens, o, dirH, opts = {}){
+  const estad = {total:0, hallados:0};
+  function nodo(pid, g, sosa, rama){
+    const comp = compactoPorNivel(g, gens);
+    const ancho = (dirH ? [190, 180, 170, 160, 150, 140, 130, 125, 120, 115] : [150, 140, 130, 120, 110, 100, 95, 90, 85, 80])[g] * o.k * (comp >= 2 && !dirH ? 0.82 : 1) * (opts.factor || 1);
+    let n;
+    if (pid == null){
+      n = {vacio:true, w:ancho, h:(comp >= 2 ? 22 : comp ? 32 : 42) * o.k, kids:[], gen:g};
+    } else {
+      n = caja(pid, o, {ancho, compacto: comp, escala: comp >= 2 ? 0.9 : 1});
+      n.kids = []; n.gen = g; n.rama = rama; if (o.sosa) n.sosa = sosa;
+    }
+    if (g > 0){ estad.total++; if (pid != null) estad.hallados++; }
+    if (g + 1 < gens && pid != null){
+      const [pa, ma] = padres(pid);
+      n.kids = [nodo(pa, g + 1, sosa * 2, g === 0 && !opts.fijarRama ? 'p' : rama), nodo(ma, g + 1, sosa * 2 + 1, g === 0 && !opts.fijarRama ? 'm' : rama)];
+      if (!o.vacios) n.kids = n.kids.filter(k => !k.vacio);
+    } else if (g + 1 < gens) estad.total += 2 ** (gens - g) - 2;   // huecos de más arriba
+    return n;
+  }
+  const r = nodo(id, 0, 1, opts.rama || '');
+  if (opts.foco !== false) r.foco = true;
+  return {raiz: r, estad};
+}
+
+/* ---------- Árbol de descendientes (nodos) ---------- */
+function extraConyuges(id, o, soloFam){
+  if (!o.conyuges) return [];
+  return familias(id).filter(fm => soloFam == null || fm === soloFam).map(fm => conyugeEn(id, fm)).filter(x => x != null)
+    .map(c => `∞ ${completo(c)}${vida(c) ? ' (' + vida(c) + ')' : ''}`);
+}
+function arbolDescendientes(id, gens, o, dirH, opts = {}){
+  let cuenta = 0; const LIM = opts.limite || 1500;
+  function nodo(pid, g, soloFam){
+    cuenta++;
+    const comp = g >= 4 ? 1 : 0;
+    const ancho = (dirH ? 200 - Math.min(g, 4) * 10 : 140 - Math.min(g, 4) * 6) * o.k;
+    const n = caja(pid, o, {ancho, compacto: comp, extra: extraConyuges(pid, o, soloFam)});
+    n.gen = g; n.kids = []; n.rama = '';
+    if (g + 1 < gens && cuenta < LIM){
+      n.kids = hijos(pid, soloFam).map(h => cuenta < LIM ? nodo(h, g + 1) : null).filter(Boolean);
+    }
+    return n;
+  }
+  const r = nodo(id, 0, opts.soloFam);
+  r.foco = true;
+  return {raiz: r, cuenta, recortado: cuenta >= LIM};
+}
+
+/* ---------- Composición de una lámina ---------- */
+/* Cada constructor devuelve {S:[svg], caja:{x0,y0,x1,y1}, titulo, subtitulo, estad:texto, leyenda:[[color,texto]]} */
+function construirAncestros(o){
+  const H = o.dir === 'h';
+  const {raiz, estad} = arbolAntepasados(PERSONA, o.gen, o, H);
+  const T = disponer(raiz, H ? 'right' : 'up', H ? 8 * o.k : 10 * o.k, H ? 34 * o.k : 30 * o.k);
+  const S = []; conectores(T, o, S); T.todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  return {S, caja: limites(T.todos), titulo:`Ascendientes de ${completo(PERSONA)}`, subtitulo:`${o.gen} generaciones`,
+    estad: textoEstad(estad, o.gen), leyenda: leyendaRama(o)};
+}
+function textoEstad(e, gens){
+  return `${e.hallados} de ${e.total} antepasados encontrados en ${gens - 1} generaciones (${e.total ? Math.round(100 * e.hallados / e.total) : 0} %)`;
+}
+function leyendaRama(o){
+  const e = o.est, L = [];
+  if (o.colorear === 'rama') L.push([e.a, 'Rama paterna'], [e.b, 'Rama materna']);
+  if (o.colorear === 'sexo') L.push([e.a, 'Hombres'], [e.b, 'Mujeres']);
+  if (o.resaltar) L.push([e.res, `Apellido ${o.resaltar}`]);
+  return L;
+}
+function construirDescendientes(o){
+  const H = o.dir === 'h';
+  const {raiz, cuenta, recortado} = arbolDescendientes(PERSONA, o.gendesc, o, H);
+  const T = disponer(raiz, H ? 'right' : 'down', H ? 6 * o.k : 10 * o.k, H ? 30 * o.k : 26 * o.k, true);
+  const S = []; conectores(T, o, S); T.todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  return {S, caja: limites(T.todos), titulo:`Descendientes de ${completo(PERSONA)}`, subtitulo: o.gendesc > 1 ? `${o.gendesc - 1} generaciones` : '',
+    estad: `${cuenta - 1} descendientes${recortado ? ' (se muestran los primeros; elige menos generaciones para verlos completos)' : ''}`,
+    leyenda: o.resaltar ? [[o.est.res, `Apellido ${o.resaltar}`]] : [], aviso: recortado ? 'Hay tantos descendientes que solo se muestran los primeros 1.500. Elige menos generaciones.' : ''};
+}
+function construirReloj(o){
+  const A = arbolAntepasados(PERSONA, o.gen, o, false);
+  const Dd = arbolDescendientes(PERSONA, o.gendesc, o, false);
+  // misma caja raíz para los dos árboles
+  A.raiz.w = Dd.raiz.w = Math.max(A.raiz.w, Dd.raiz.w);
+  const Ta = disponer(A.raiz, 'up', 10 * o.k, 30 * o.k);
+  const Td = disponer(Dd.raiz, 'down', 10 * o.k, 26 * o.k, true);
+  mover(Ta, Td.raiz.x - Ta.raiz.x, Td.raiz.y - Ta.raiz.y);
+  // ajustar conectores del árbol de arriba: su raíz está ahora donde la de abajo
+  const S = [];
+  conectoresArriba(Ta, o, S, Td.raiz);
+  conectores(Td, o, S);
+  Ta.todos.forEach(n => { if (n !== Ta.raiz) dibujarCaja(n, n.x, n.y, o, S); });
+  Td.todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  return {S, caja: limites(Ta.todos.concat(Td.todos)), titulo:`Familia de ${completo(PERSONA)}`, subtitulo:'Antepasados y descendientes',
+    estad: textoEstad(A.estad, o.gen) + ` · ${Dd.cuenta - 1} descendientes`, leyenda: leyendaRama(o)};
+}
+function conectoresArriba(T, o, S, raizReal){
+  // como conectores() en dirección 'up', pero la raíz está desplazada a la posición de la raíz de abajo
+  const e = o.est, d = [];
+  for (const n of T.todos){
+    const ks = n.kids.filter(k => !(k.vacio && !o.vacios)); if (!ks.length) continue;
+    const top = n === T.raiz ? raizReal.y : n.y, cx = n.x + n.w / 2;
+    const kb = Math.max(...ks.map(k => k.y + k.h));
+    const my = (top + kb) / 2;
+    const xs = ks.map(k => k.x + k.w / 2).concat([cx]);
+    d.push(`M${f(cx)},${f(top)}V${f(my)}M${f(Math.min(...xs))},${f(my)}H${f(Math.max(...xs))}`);
+    ks.forEach(k => d.push(`M${f(k.x + k.w / 2)},${f(my)}V${f(k.y + k.h)}`));
+  }
+  if (d.length) S.push(`<path d="${d.join('')}" fill="none" stroke="${e.linea}" stroke-width="${f(0.9 * o.k)}"/>`);
+}
+function construirCorbata(o){
+  const S = []; const e = o.est; const gap = 46 * o.k;
+  const cony = o.conyuge != null ? o.conyuge : null;
+  let izq, der, centro = [];
+  const gens = o.gen;
+  if (cony != null){
+    const A = arbolAntepasados(PERSONA, gens, o, true, {rama:'p', factor:0.8, fijarRama:true});
+    const B = arbolAntepasados(cony, gens, o, true, {rama:'m', factor:0.8, fijarRama:true});
+    izq = {T: disponer(A.raiz, 'left', 8 * o.k, 32 * o.k), estad: A.estad};
+    der = {T: disponer(B.raiz, 'right', 8 * o.k, 32 * o.k), estad: B.estad};
+    der.T.raiz.foco = false;
+    mover(izq.T, -gap / 2, -izq.T.raiz.y - izq.T.raiz.h / 2);
+    mover(der.T, gap / 2, -der.T.raiz.y - der.T.raiz.h / 2);
+    // símbolo de matrimonio
+    S.push(`<path d="M${f(-gap/2)},0H${f(gap/2)}" stroke="${e.acento}" stroke-width="${f(1.2*o.k)}"/>`);
+    S.push(`<text x="0" y="${f(-4*o.k)}" text-anchor="middle" font-size="${f(13*o.k)}" fill="${e.acento}" font-family="${o.famCss}">∞</text>`);
+    const fm = familias(PERSONA).find(x => conyugeEn(PERSONA, x) === cony);
+    const boda = fm != null && FA(fm)[2] ? añoCorto(FA(fm)[2]) : '';
+    if (boda) S.push(`<text x="0" y="${f(12*o.k)}" text-anchor="middle" font-size="${f(7.5*o.k)}" fill="${e.acento}" font-family="${o.famCss}">${esc(boda)}</text>`);
+  } else {
+    const [pa, ma] = padres(PERSONA);
+    const raiz = caja(PERSONA, o, {ancho: 190 * o.k, compacto: 0}); raiz.kids = []; raiz.foco = true; raiz.x = -raiz.w / 2; raiz.y = -raiz.h / 2; raiz.gen = 0;
+    centro.push(raiz);
+    const lado = (pid, rama, dir) => {
+      if (pid == null) return null;
+      const A = arbolAntepasados(pid, gens - 1, o, true, {rama, foco:false, factor:0.8});
+      const T = disponer(A.raiz, dir, 8 * o.k, 32 * o.k);
+      mover(T, (dir === 'left' ? -1 : 1) * (raiz.w / 2 + gap), -T.raiz.y - T.raiz.h / 2);
+      return {T, estad: A.estad};
+    };
+    izq = lado(pa, 'p', 'left'); der = lado(ma, 'm', 'right');
+    const d = [];
+    if (izq) d.push(`M${f(-raiz.w/2)},0H${f(-raiz.w/2-gap)}`);
+    if (der) d.push(`M${f(raiz.w/2)},0H${f(raiz.w/2+gap)}`);
+    if (d.length) S.push(`<path d="${d.join('')}" stroke="${e.linea}" stroke-width="${f(0.9*o.k)}" fill="none"/>`);
+  }
+  const todos = [...centro];
+  for (const L of [izq, der]) if (L){ conectores(L.T, o, S); todos.push(...L.T.todos); }
+  // hijos debajo del centro
+  const fam = cony != null ? familias(PERSONA).find(x => conyugeEn(PERSONA, x) === cony) : null;
+  const hs = cony != null ? hijos(PERSONA, fam) : hijos(PERSONA);
+  let cuentaH = 0;
+  if (hs.length && o.gendesc > 1){
+    const virt = {invisible:true, w:0, h:0, kids:[]};
+    const sub = hs.map(h => { const r = arbolDescendientes(h, o.gendesc - 1, o, false, {limite:400}); cuentaH += r.cuenta; r.raiz.foco = false; return r.raiz; });
+    virt.kids = sub;
+    const T = disponer(virt, 'down', 8 * o.k, 24 * o.k, true);
+    mover(T, -T.raiz.x, 0);
+    const base = cony != null ? Math.max(izq.T.raiz.y + izq.T.raiz.h, der.T.raiz.y + der.T.raiz.h) : centro[0].y + centro[0].h;
+    // bajar hasta que no choque con ninguna caja de los árboles laterales
+    let y0 = base + 30 * o.k;
+    const L = limites(T.todos.filter(n => !n.invisible));
+    for (let it = 0; it < 60; it++){
+      const choque = todos.filter(n => !n.invisible && n.x < L.x1 + 8 && n.x + n.w > L.x0 - 8 && n.y < y0 + (L.y1 - L.y0) + 8 && n.y + n.h > y0 - 8);
+      if (!choque.length) break;
+      y0 = Math.max(...choque.map(n => n.y + n.h)) + 24 * o.k;
+    }
+    mover(T, 0, y0 - L.y0);
+    const top = cony != null ? 0 : centro[0].y + centro[0].h;
+    const midY = y0 - 12 * o.k;
+    const kids = T.raiz.kids;
+    const xs = kids.map(k => k.x + k.w / 2);
+    let dd = `M0,${f(top)}V${f(midY)}M${f(Math.min(0, ...xs))},${f(midY)}H${f(Math.max(0, ...xs))}`;
+    kids.forEach(k => dd += `M${f(k.x + k.w / 2)},${f(midY)}V${f(k.y)}`);
+    S.push(`<path d="${dd}" fill="none" stroke="${e.linea}" stroke-width="${f(0.9*o.k)}"/>`);
+    conectores(T, o, S);
+    todos.push(...T.todos);
+  }
+  todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  const est = [izq, der].filter(Boolean).reduce((a, L) => ({total: a.total + L.estad.total, hallados: a.hallados + L.estad.hallados}), {total:0, hallados:0});
+  return {S, caja: limites(todos), titulo: cony != null ? `Familia de ${completo(PERSONA)} y ${completo(cony)}` : `Familia de ${completo(PERSONA)}`,
+    subtitulo: '', estad: `${est.hallados} antepasados${cuentaH ? ` · ${cuentaH} descendientes` : ''}`,
+    leyenda: cony != null ? [[o.est.a, `Familia de ${nombreDe(PERSONA)}`], [o.est.b, `Familia de ${nombreDe(cony)}`]].concat(o.resaltar ? [[o.est.res, `Apellido ${o.resaltar}`]] : []) : leyendaRama(o)};
+}
+function construirCercana(o){
+  const S = [], e = o.est, k = o.k, W = 165 * k, gap = 14 * k, vgap = 46 * k;
+  const C = (id, extra = {}) => { const n = caja(id, o, Object.assign({ancho: W, compacto: 0}, extra)); n.kids = []; return n; };
+  const [pa, ma] = padres(PERSONA);
+  const ab = [pa ? padres(pa) : [null, null], ma ? padres(ma) : [null, null]];
+  const nodos = [];
+  // fila de la persona
+  const her = hermanos(PERSONA);
+  const cony = o.conyuge;
+  const filaP = her.map(h => { const n = C(h); n.foco = h === PERSONA; n.rama = h === PERSONA ? '' : ''; return n; });
+  const iP = her.indexOf(PERSONA);
+  let ny = 0;
+  let x = 0; filaP.forEach(n => { n.x = x; x += n.w + gap; });
+  let spN = null;
+  if (cony != null){ spN = C(cony); spN.rama = 'm'; const pn = filaP[iP]; // cónyuge a la derecha de la persona
+    for (let i = iP + 1; i < filaP.length; i++) filaP[i].x += W + gap * 2.4;
+    spN.x = pn.x + pn.w + gap * 1.4; }
+  const hf = Math.max(...filaP.map(n => n.h), spN ? spN.h : 0);
+  // centrar el grupo de hermanos en 0
+  const g0 = filaP[0].x, g1 = filaP[filaP.length - 1].x + W, cx = (g0 + g1) / 2;
+  filaP.forEach(n => { n.x -= cx; n.y = 0; }); if (spN){ spN.x -= cx; spN.y = 0; }
+  nodos.push(...filaP); if (spN) nodos.push(spN);
+  // padres
+  const sep = Math.max(W + gap * 3, 2 * W + gap + 30 * k);
+  const fila1 = [];
+  const pN = pa != null ? C(pa) : null, mN = ma != null ? C(ma) : null;
+  if (pN){ pN.rama = 'p'; fila1.push(pN); } if (mN){ mN.rama = 'm'; fila1.push(mN); }
+  const hp = Math.max(0, ...fila1.map(n => n.h));
+  const yP = -vgap - hp;
+  if (pN){ pN.x = -sep / 2 - W / 2; pN.y = yP + (hp - pN.h); }
+  if (mN){ mN.x = sep / 2 - W / 2; mN.y = yP + (hp - mN.h); }
+  nodos.push(...fila1);
+  // abuelos
+  const fila0 = [];
+  const parX = [pN ? pN.x + W / 2 : -sep / 2, mN ? mN.x + W / 2 : sep / 2];
+  ab.forEach((par, i) => par.forEach((g, j) => { if (g != null){ const n = C(g); n.rama = i ? 'm' : 'p'; n.x = parX[i] + (j ? gap / 2 : -W - gap / 2); n.par = i; fila0.push(n); } }));
+  const ha = Math.max(0, ...fila0.map(n => n.h));
+  const yA = yP - vgap - ha;
+  fila0.forEach(n => n.y = yA + (ha - n.h));
+  nodos.push(...fila0);
+  // hijos
+  const fam = cony != null ? familias(PERSONA).find(x => conyugeEn(PERSONA, x) === cony) : null;
+  const hs = (cony != null ? hijos(PERSONA, fam) : hijos(PERSONA)).map(h => { const n = C(h, {extra: extraConyuges(h, o)}); return n; });
+  const yH = hf + vgap;
+  const pn = filaP[iP];
+  const cxH = spN ? (pn.x + pn.w + spN.x) / 2 : pn.x + pn.w / 2;
+  let tw = hs.reduce((s, n) => s + n.w, 0) + gap * Math.max(0, hs.length - 1);
+  let xh = cxH - tw / 2; hs.forEach(n => { n.x = xh; n.y = yH; xh += n.w + gap; });
+  nodos.push(...hs);
+  // líneas
+  const d = [];
+  const pareja = (a, b, yb) => { // línea de matrimonio entre a y b y punto medio
+    const y = Math.min(a.y + a.h / 2, b.y + b.h / 2);
+    d.push(`M${f(a.x + a.w)},${f(y)}H${f(b.x)}`); return [(a.x + a.w + b.x) / 2, y];
+  };
+  const bajar = (px, py, hijosN) => {
+    if (!hijosN.length) return;
+    const top = Math.min(...hijosN.map(n => n.y));
+    const my = top - vgap / 2 + 4 * k; const xs = hijosN.map(n => n.x + n.w / 2).concat([px]);
+    d.push(`M${f(px)},${f(py)}V${f(my)}M${f(Math.min(...xs))},${f(my)}H${f(Math.max(...xs))}`);
+    hijosN.forEach(n => d.push(`M${f(n.x + n.w / 2)},${f(my)}V${f(n.y)}`));
+  };
+  for (const i of [0, 1]){
+    const gs = fila0.filter(n => n.par === i); const hijo = i ? mN : pN; if (!hijo || !gs.length) continue;
+    if (gs.length === 2){ const [mx, my] = pareja(gs[0], gs[1]); bajar(mx, my, [hijo]); }
+    else bajar(gs[0].x + gs[0].w / 2, gs[0].y + gs[0].h, [hijo]);
+  }
+  if (pN && mN){ const [mx, my] = pareja(pN, mN); bajar(mx, my, filaP); }
+  else if (pN || mN){ const q = pN || mN; bajar(q.x + q.w / 2, q.y + q.h, filaP); }
+  if (spN){ const [mx, my] = pareja(pn, spN); bajar(mx, my, hs); }
+  else bajar(pn.x + pn.w / 2, pn.y + pn.h, hs);
+  S.push(`<path d="${d.join('')}" fill="none" stroke="${e.linea}" stroke-width="${f(0.9*k)}"/>`);
+  // rótulos de generación
+  const rot = (t, y) => S.push(`<text x="${f(Math.min(...nodos.map(n => n.x)) - 12 * k)}" y="${f(y)}" text-anchor="end" font-size="${f(8.5*k)}" font-style="italic" fill="${e.acento}" font-family="${o.famCss}">${t}</text>`);
+  if (fila0.length) rot('Abuelos', yA + ha / 2); if (fila1.length) rot('Padres', yP + hp / 2);
+  rot(her.length > 1 ? 'Hermanos' : '', hf / 2); if (hs.length) rot('Hijos', yH + 20 * k);
+  nodos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  const L = limites(nodos); L.x0 -= 70 * k;
+  return {S, caja: L, titulo:`Familia de ${completo(PERSONA)}`, subtitulo:'Abuelos, padres, hermanos, cónyuge e hijos',
+    estad: `${nodos.length} personas`, leyenda: leyendaRama(o)};
+}
+
+/* Todos en uno: descendientes de los antepasados de K generaciones atrás, unidos en un solo árbol */
+function construirTodos(o){
+  const K = Math.max(1, Math.min(4, o.gen - 1));   // 2 gen → padres, 3 → abuelos, 4 → bisabuelos, 5 → tatarabuelos
+  const abajo = K + Math.max(1, o.gendesc - 1);
+  // Sosa de los antepasados directos
+  const sosa = new Map([[1, PERSONA]]);
+  for (let s = 1; s < 2 ** K; s++){
+    const id = sosa.get(s); if (id == null) continue;
+    const [pa, ma] = padres(id); if (pa != null) sosa.set(2 * s, pa); if (ma != null) sosa.set(2 * s + 1, ma);
+  }
+  const nivelDe = s => Math.floor(Math.log2(s));
+  const linea = new Set(sosa.values());
+  const sosaDe = new Map([...sosa].map(([s, id]) => [id, s]));
+  // familia ancestral de cada antepasado (s>1): la de sus hijos en la línea
+  const famAnc = s => { const hijo = sosa.get(s >> 1); return hijo != null ? P(hijo)[9] : null; };
+  // "dueño" de la pareja: el marido; si falta, la mujer
+  const esDueño = s => s % 2 === 0 || !sosa.has(s - 1);
+  let cuenta = 0; const LIM = 1500;
+  function nodo(id, g, soloFam, stub, ramaPadre){
+    cuenta++;
+    const s = sosaDe.get(id);
+    const ext = stub ? [`∞ ${completo(stub)} (al lado)`] : extraConyuges(id, Object.assign({}, o, {conyuges: o.conyuges || soloFam != null}), soloFam);
+    const n = caja(id, o, {ancho: 140 * o.k, compacto: g >= abajo - 1 && g > 3 ? 1 : 0, extra: ext});
+    n.kids = []; n.gen = g; n.foco = id === PERSONA; n.linea = linea.has(id); n.stub = !!stub;
+    n.rama = s ? (s === 1 ? '' : (s >> (nivelDe(s) - 1)) === 2 ? 'p' : 'm') : (ramaPadre || '');
+    if (stub || g + 1 >= abajo || cuenta > LIM) return n;
+    let hs = hijos(id, soloFam);
+    // el hijo de la línea directa va al borde que toca a su cónyuge
+    hs = hs.map(h => {
+      const sh = sosaDe.get(h);
+      if (sh != null && sh > 1){
+        if (esDueño(sh)) return {h, orden: 2, fam: famAnc(sh)};            // marido de la línea: al final (derecha)
+        return {h, orden: 0, stub: sosa.get(sh - 1)};                     // esposa de la línea: al principio, como referencia
+      }
+      if (sh === 1) return {h, orden: 1};
+      return {h, orden: 1};
+    }).sort((a, b) => a.orden - b.orden);
+    n.kids = hs.filter(x => cuenta < LIM).map(x => nodo(x.h, g + 1, x.fam ?? null, x.stub ?? null, n.rama));
+    return n;
+  }
+  // raíces: dueños de su pareja que están en el nivel K o no tienen padres conocidos
+  const raices = [];
+  for (const [s, id] of [...sosa].sort((a, b) => (a[0] / 2 ** nivelDe(a[0])) - (b[0] / 2 ** nivelDe(b[0])))){
+    if (s === 1 && K > 0 && (sosa.has(2) || sosa.has(3))) continue;
+    if (!esDueño(s) && s !== 1) continue;
+    const sinPadres = !sosa.has(2 * s) && !sosa.has(2 * s + 1);
+    if (nivelDe(s) === K || sinPadres){
+      const fam = s === 1 ? null : famAnc(s);
+      let r = nodo(id, K - nivelDe(s), fam, null);
+      for (let i = 0; i < K - nivelDe(s); i++) r = {invisible:true, w:0, h:0, kids:[r]};
+      raices.push(r);
+    }
+  }
+  const virt = {invisible:true, w:0, h:0, kids: raices};
+  const T = disponer(virt, 'down', 8 * o.k, 26 * o.k, true);
+  const S = []; conectores(T, o, S);
+  T.todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  const nombresK = ['', 'padres', 'abuelos', 'bisabuelos', 'tatarabuelos'][K];
+  return {S, caja: limites(T.todos), titulo:`Toda la familia de ${completo(PERSONA)}`, subtitulo:`Descendientes de sus ${nombresK}`,
+    estad: `${cuenta} personas`, leyenda: leyendaRama(o).concat([[o.est.fondo, 'Recuadro discontinuo: la misma persona aparece también junto a su cónyuge']]),
+    aviso: cuenta > LIM ? 'Hay demasiadas personas: solo se muestran las primeras 1.500. Reduce las generaciones.' : ''};
+}
+
+/* Abanico y gráfico circular */
+function construirAbanico(o, circular){
+  const e = o.est, k = o.k, G = o.gen;
+  const span = circular ? 360 : o.apertura;
+  const slots = new Map();
+  (function rec(id, g, i){ slots.set(g + ':' + i, id); if (g + 1 < G){ const [pa, ma] = id != null ? padres(id) : [null, null]; rec(pa, g + 1, 2 * i); rec(ma, g + 1, 2 * i + 1); } })(PERSONA, 0, 0);
+  const anchos = [0, 70, 70, 66, 64, 70, 66, 62, 60, 56];
+  const r0 = 62 * k; const R = [0, r0]; for (let g = 1; g < G; g++) R.push(R[g] + anchos[g] * k * (g >= 5 ? 1.15 : 1));
+  const S = []; let total = 0, hall = 0;
+  const a0 = (90 + span / 2) * Math.PI / 180;           // ángulo inicial (izquierda), en radianes, sentido horario
+  const ang = (g, i) => a0 - (span * Math.PI / 180) * i / 2 ** g;
+  const pt = (r, a) => [r * Math.cos(a), -r * Math.sin(a)];
+  const S2 = [];
+  for (let g = 1; g < G; g++){
+    const n = 2 ** g;
+    for (let i = 0; i < n; i++){
+      const id = slots.get(g + ':' + i);
+      total++; if (id != null) hall++;
+      const A0 = ang(g, i), A1 = ang(g, i + 1), ri = R[g], ro = R[g + 1];
+      const rama = i < n / 2 ? 'p' : 'm';
+      const col = id == null ? e.vacio : colorCaja({id, rama, gen:g}, o);
+      if (id == null && !o.vacios) continue;
+      const [x0, y0] = pt(ri, A0), [x1, y1] = pt(ro, A0), [x2, y2] = pt(ro, A1), [x3, y3] = pt(ri, A1);
+      const large = (A0 - A1) > Math.PI ? 1 : 0;
+      S.push(`<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}A${f(ro)},${f(ro)} 0 ${large} 1 ${f(x2)},${f(y2)}L${f(x3)},${f(y3)}A${f(ri)},${f(ri)} 0 ${large} 0 ${f(x0)},${f(y0)}Z" fill="${col}" stroke="${e.bn ? e.linea : e.fondo}" stroke-width="${f(e.bn ? 0.6 : 1.3)}"/>`);
+      if (id == null) continue;
+      const am = (A0 + A1) / 2, rm = (ri + ro) / 2, arco = rm * (A0 - A1), prof = ro - ri;
+      const [tx, ty] = pt(rm, am);
+      const deg = am * 180 / Math.PI;
+      const res = resaltado(id, o);
+      const filas = [];
+      const tangencial = arco > prof * 1.15;
+      const fs = (g <= 2 ? 10.5 : g <= 4 ? 8.8 : g === 5 ? 7.4 : g === 6 ? 6.4 : 5.6) * k;
+      const largo = (tangencial ? arco : prof) - 6 * k, anchoDisp = (tangencial ? prof : arco) - 3 * k;
+      const maxF = Math.max(1, Math.floor(anchoDisp / (fs * 1.12)));
+      if (maxF >= 3){
+        partir(nombreDe(id), largo, fs, 'bold', o.fam, false, 2).forEach(t => filas.push([t, fs, 1]));
+        partir(apellidosDe(id), largo, fs, 'bold', o.fam, false, 2).forEach(t => filas.push([t, fs, 1]));
+        const v = vida(id); if (v && o.datos !== 'nombre') filas.push([v, fs * 0.85, 0]);
+        if (g <= 2 && o.datos !== 'años' && o.datos !== 'nombre'){
+          const p = P(id); const l = lugarCorto(p[4] || p[7], 1); if (l) partir(l, largo, fs * 0.8, '', o.fam, true, 1).forEach(t => filas.push([t, fs * 0.8, 2]));
+        }
+      } else if (maxF === 2){
+        filas.push([recortar(nombreDe(id), largo, fs, 'bold', o.fam), fs, 1]);
+        filas.push([recortar(apellidosDe(id), largo, fs, 'bold', o.fam), fs, 1]);
+      } else filas.push([recortar(completo(id), largo, fs, 'bold', o.fam), fs, 1]);
+      while (filas.length > maxF) filas.pop();
+      let rot;
+      rot = tangencial ? 90 - deg : -deg;
+      rot = ((rot % 360) + 540) % 360 - 180;
+      if (rot > 90) rot -= 180; else if (rot < -90) rot += 180;
+      const tot = filas.reduce((s, r) => s + r[1] * 1.12, 0);
+      let yy = -tot / 2;
+      S2.push(`<g transform="translate(${f(tx)},${f(ty)}) rotate(${f(rot)})">`);
+      for (const [t, fz, tipo] of filas){ yy += fz * 1.12; S2.push(`<text x="0" y="${f(yy - fz * 0.28)}" text-anchor="middle" font-size="${f(fz)}"${tipo === 1 ? ' font-weight="bold"' : ''}${tipo === 2 ? ' font-style="italic"' : ''} fill="${e.tinta}" font-family="${o.famCss}">${esc(t)}</text>`); }
+      S2.push('</g>');
+      if (o.sosa){ const [sx, sy] = pt(ro - 6 * k, am); S2.push(`<text x="${f(sx)}" y="${f(sy + 2)}" text-anchor="middle" font-size="${f(5.5*k)}" fill="${e.acento}" font-family="${o.famCss}">${2 ** g + i}</text>`); }
+    }
+  }
+  // centro
+  const colC = colorCaja({id: PERSONA, rama:'', gen:0}, o);
+  if (span >= 359) S.push(`<circle cx="0" cy="0" r="${f(r0)}" fill="${colC}" stroke="${e.acento}" stroke-width="1.5"/>`);
+  else { const [x0, y0] = pt(r0, a0), [x1, y1] = pt(r0, ang(0, 1)); S.push(`<path d="M0,0L${f(x0)},${f(y0)}A${f(r0)},${f(r0)} 0 ${span > 180 ? 1 : 0} 1 ${f(x1)},${f(y1)}Z" fill="${colC}" stroke="${e.acento}" stroke-width="1.5"/>`); }
+  const cy = span >= 359 ? 0 : (span > 180 ? 0 : -r0 * 0.42);
+  const lc = [[nombreDe(PERSONA), 12 * k, 1], [apellidosDe(PERSONA), 10.5 * k, 1]];
+  const v = vida(PERSONA); if (v) lc.push([v, 9 * k, 0]);
+  const filasC = []; lc.forEach(([t, fz, b]) => partir(t, r0 * 1.6, fz, b ? 'bold' : '', o.fam, false, 2).forEach(x => filasC.push([x, fz, b])));
+  let yy = cy - filasC.reduce((s, r) => s + r[1] * 1.12, 0) / 2;
+  for (const [t, fz, b] of filasC){ yy += fz * 1.12; S2.push(`<text x="0" y="${f(yy - fz * 0.28)}" text-anchor="middle" font-size="${f(fz)}"${b ? ' font-weight="bold"' : ''} fill="${e.tinta}" font-family="${o.famCss}">${esc(t)}</text>`); }
+  const Rm = R[G];
+  // caja: calcular extremos del sector
+  let x0 = -Rm, x1 = Rm, y0 = -Rm, y1 = Rm;
+  if (span <= 180){ y1 = 6; } else if (span < 359){ y1 = Rm * Math.sin((span / 2 - 90) * Math.PI / 180) + 6; }
+  return {S: S.concat(S2), caja:{x0, y0, x1, y1}, titulo: `${circular ? 'Círculo' : 'Abanico'} de ${completo(PERSONA)}`,
+    subtitulo:`${G - 1} generaciones de antepasados`, estad: textoEstad({total, hallados: hall}, G), leyenda: leyendaRama(o)};
+}
+
+/* ---------- Papel y lámina ---------- */
+const PAPELES = {A4:[595.3, 841.9], A3:[841.9, 1190.6], A2:[1190.6, 1683.8], A1:[1683.8, 2383.9], A0:[2383.9, 3370.4], carta:[612, 792]};
+function fuentesCSS(){
+  if (!window.FUENTES) return '';
+  const F = window.FUENTES; const r = [];
+  for (const [fam, w, st, k] of [['Crimson Text','normal','normal','cr-r'],['Crimson Text','bold','normal','cr-b'],['Crimson Text','normal','italic','cr-i'],['Source Sans 3','normal','normal','ss-r'],['Source Sans 3','bold','normal','ss-b'],['Source Sans 3','normal','italic','ss-i']])
+    r.push(`@font-face{font-family:"${fam}";font-weight:${w};font-style:${st};src:url(data:font/woff;base64,${F[k]}) format("woff")}`);
+  return r.join('');
+}
+function fondoDecorativo(W, H, o, S){
+  const e = o.est;
+  if (o.fondo === 'vineta'){
+    S.push(`<defs><radialGradient id="vin" cx="50%" cy="50%" r="75%"><stop offset="55%" stop-color="${e.fondo}"/><stop offset="100%" stop-color="${mezcla(e.fondo, e.acento, 0.28)}"/></radialGradient></defs><rect width="${f(W)}" height="${f(H)}" fill="url(#vin)"/>`);
+  } else S.push(`<rect width="${f(W)}" height="${f(H)}" fill="${e.fondo}"/>`);
+  if (o.fondo === 'arbol'){
+    // árbol dibujado (ramas que se dividen), muy suave detrás del gráfico
+    const d = []; let semilla = 7; const azar = () => (semilla = (semilla * 9301 + 49297) % 233280) / 233280;
+    const rama = (x, y, a, l, w, n) => {
+      if (n === 0 || l < 4) return;
+      const x2 = x + l * Math.cos(a), y2 = y - l * Math.sin(a);
+      d.push(`<path d="M${f(x)},${f(y)}L${f(x2)},${f(y2)}" stroke-width="${f(w)}"/>`);
+      rama(x2, y2, a + 0.32 + azar() * 0.3, l * (0.7 + azar() * 0.12), w * 0.68, n - 1);
+      rama(x2, y2, a - 0.32 - azar() * 0.3, l * (0.7 + azar() * 0.12), w * 0.68, n - 1);
+      if (n > 6 && azar() > 0.5) rama(x2, y2, a + (azar() - 0.5) * 0.4, l * 0.6, w * 0.6, n - 2);
+    };
+    const base = Math.min(W, H);
+    rama(W / 2, H * 0.97, Math.PI / 2, base * 0.22, base * 0.035, 10);
+    const mm = Math.min(W, H) * 0.025;
+    S.push(`<clipPath id="clarb"><rect x="${f(mm)}" y="${f(mm)}" width="${f(W - 2*mm)}" height="${f(H - 2*mm)}"/></clipPath><g clip-path="url(#clarb)" stroke="${e.acento}" stroke-linecap="round" fill="none" opacity="0.10">${d.join('')}</g>`);
+  }
+}
+function marco(W, H, o, S){
+  const e = o.est, c = e.acento, m = Math.min(W, H) * 0.018;
+  if (o.marco === 'ninguno') return;
+  S.push(`<rect x="${f(m)}" y="${f(m)}" width="${f(W - 2*m)}" height="${f(H - 2*m)}" fill="none" stroke="${c}" stroke-width="${f(m*0.12)}"/>`);
+  if (o.marco === 'doble' || o.marco === 'adorno') S.push(`<rect x="${f(m*1.35)}" y="${f(m*1.35)}" width="${f(W - 2.7*m)}" height="${f(H - 2.7*m)}" fill="none" stroke="${c}" stroke-width="${f(m*0.04)}"/>`);
+  if (o.marco === 'adorno'){
+    const s = m * 2.2;
+    for (const [x, y, sx, sy] of [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]]){
+      S.push(`<g transform="translate(${f(x)},${f(y)}) scale(${sx},${sy})" fill="none" stroke="${c}" stroke-width="${f(m*0.07)}"><path d="M0,${f(s*1.6)}C${f(s*0.2)},${f(s*0.7)} ${f(s*0.7)},${f(s*0.2)} ${f(s*1.6)},0"/><path d="M${f(s*0.35)},${f(s*1.1)}C${f(s*0.5)},${f(s*0.55)} ${f(s*0.55)},${f(s*0.5)} ${f(s*1.1)},${f(s*0.35)}"/><circle cx="${f(s*0.55)}" cy="${f(s*0.55)}" r="${f(s*0.14)}" fill="${c}"/></g>`);
+    }
+  }
+}
+/* Monta la lámina final: papel, título, gráfico escalado, leyenda y pie. Devuelve {W,H,svg,escala} */
+function lamina(G, o){
+  const k = o.k;
+  const bw = G.caja.x1 - G.caja.x0, bh = G.caja.y1 - G.caja.y0;
+  const titulo = o.titulo || G.titulo, subtitulo = subtituloTocado ? o.subtitulo : (o.subtituloForzado ?? G.subtitulo);
+  // tamaño del papel
+  let W, H;
+  const relC = (bw + 60) / (bh + 140);
+  if (o.papel === 'auto'){
+    W = Math.max(420, bw * 1.1 + 40); H = Math.max(300, bh * 1.08 + 0.16 * Math.max(W, bh) + 50);
+  } else {
+    let [a, b] = PAPELES[o.papel];
+    const apaisado = o.orient === 'h' || (o.orient === 'auto' && relC > 1);
+    W = apaisado ? b : a; H = apaisado ? a : b;
+  }
+  const U = Math.sqrt(W * H) / 1000;            // unidad tipográfica del papel
+  const m = Math.min(W, H) * 0.045;
+  const tfs = Math.max(16, 38 * U), sfs = tfs * 0.48, pfs = Math.max(6.5, 11 * U);
+  const cabecera = m + tfs * 1.25 + (subtitulo ? sfs * 1.5 : 0) + tfs * 0.5;
+  const pie = m + pfs * 2.6 + (o.leyenda && G.leyenda?.length ? pfs * 1.8 : 0);
+  const aw = W - 2 * m, ah = H - cabecera - pie;
+  const escala = Math.min(aw / bw, ah / bh);
+  const S = [];
+  fondoDecorativo(W, H, o, S);
+  marco(W, H, o, S);
+  const e = o.est;
+  S.push(`<text x="${f(W/2)}" y="${f(m + tfs)}" text-anchor="middle" font-size="${f(tfs)}" font-weight="bold" fill="${e.tinta}" font-family="${o.famCss}">${esc(titulo)}</text>`);
+  if (subtitulo) S.push(`<text x="${f(W/2)}" y="${f(m + tfs * 1.25 + sfs * 1.2)}" text-anchor="middle" font-size="${f(sfs)}" font-style="italic" fill="${e.acento}" font-family="${o.famCss}">${esc(subtitulo)}</text>`);
+  const ox = m + (aw - bw * escala) / 2 - G.caja.x0 * escala, oy = cabecera + (ah - bh * escala) / 2 - G.caja.y0 * escala;
+  S.push(`<g transform="translate(${f(ox)},${f(oy)}) scale(${escala.toFixed(5)})">${G.S.join('')}</g>`);
+  // leyenda
+  let yPie = H - m - pfs * 0.9;
+  if (o.leyenda && G.leyenda?.length){
+    const items = G.leyenda; let x = m + pfs; const y = H - m - pfs * 2.9;
+    for (const [c, t] of items){
+      S.push(`<rect x="${f(x)}" y="${f(y - pfs*0.85)}" width="${f(pfs*1.3)}" height="${f(pfs*0.95)}" fill="${c}" stroke="${e.linea}" stroke-width="0.5"${/discontinuo/.test(t) ? ' stroke-dasharray="2 1"' : ''}/><text x="${f(x + pfs*1.7)}" y="${f(y)}" font-size="${f(pfs)}" fill="${e.tinta}" font-family="${o.famCss}">${esc(t)}</text>`);
+      x += pfs * 2.6 + ancho(t, pfs, '', o.fam) ;
+    }
+  }
+  const hoy = new Date().toLocaleDateString('es-ES');
+  const pieT = ['familiaberbel.org', 'Árbol de la familia Berbel', o.estad && G.estad ? G.estad : '', `creado el ${hoy}`].filter(Boolean).join('  ·  ');
+  S.push(`<text x="${f(W/2)}" y="${f(yPie)}" text-anchor="middle" font-size="${f(pfs)}" fill="${e.acento}" font-family="${o.famCss}">${esc(pieT)}</text>`);
+  return {W, H, cuerpo: S.join(''), escala, fsMin: 10 * k * escala * 0.8};
+}
+function svgCompleto(L, extra = '', vista = null){
+  const vb = vista ? vista.join(' ') : `0 0 ${f(L.W)} ${f(L.H)}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="${vb}" width="${f(L.W)}pt" height="${f(L.H)}pt"><style>${fuentesCSS()}</style>${L.cuerpo}${extra}</svg>`;
+}
+
+/* ---------- Libro familiar ---------- */
+function construirLibro(o){
+  const [W, H] = PAPELES[o.papel === 'auto' || o.papel === 'A3' || o.papel === 'A2' || o.papel === 'A1' || o.papel === 'A0' ? 'A4' : o.papel];
+  const e = o.est, fam = o.fam, famCss = o.famCss, m = 56, aw = W - 2 * m;
+  const paginas = [];
+  const ant = [];      // [sosa, id]
+  (function rec(id, s, g){ if (id == null || g >= o.gen) return; ant.push([s, id]); const [pa, ma] = padres(id); rec(pa, 2 * s, g + 1); rec(ma, 2 * s + 1, g + 1); })(PERSONA, 1, 0);
+  ant.sort((a, b) => a[0] - b[0]);
+  const base = (S) => { const T = []; fondoDecorativo(W, H, Object.assign({}, o, {fondo: o.fondo === 'arbol' ? 'liso' : o.fondo}), T); marco(W, H, o, T); return T.concat(S); };
+  // portada
+  {
+    const S = [];
+    const o2 = Object.assign({}, o, {fondo:'arbol'}); const T = []; fondoDecorativo(W, H, o2, T); marco(W, H, o, T);
+    S.push(...T);
+    const t = o.titulo || `La familia de ${completo(PERSONA)}`;
+    let y = H * 0.36;
+    partir(t, aw * 0.85, 34, 'bold', fam, false, 3).forEach(l => { S.push(`<text x="${f(W/2)}" y="${f(y)}" text-anchor="middle" font-size="34" font-weight="bold" fill="${e.tinta}" font-family="${famCss}">${esc(l)}</text>`); y += 40; });
+    S.push(`<text x="${f(W/2)}" y="${f(y + 6)}" text-anchor="middle" font-size="15" font-style="italic" fill="${e.acento}" font-family="${famCss}">${esc(o.subtitulo || 'Libro familiar · ' + ant.length + ' antepasados en ' + o.gen + ' generaciones')}</text>`);
+    S.push(`<text x="${f(W/2)}" y="${f(H - m - 30)}" text-anchor="middle" font-size="11" fill="${e.acento}" font-family="${famCss}">familiaberbel.org · ${new Date().toLocaleDateString('es-ES')}</text>`);
+    paginas.push(S);
+  }
+  // árbol de 4 generaciones
+  {
+    const o2 = Object.assign({}, o, {gen: Math.min(o.gen, 5), dir:'h'});
+    const G = construirAncestros(o2);
+    const L = lamina(G, Object.assign({}, o2, {papel:'A4', orient:'h', titulo:'Árbol de antepasados', subtitulo:''}));
+    paginas.push({lamina: L});
+  }
+  // fichas
+  const pagDe = new Map();
+  let S = null, y = 0;
+  const nueva = () => { S = base([]); y = m + 10; paginas.push(S); };
+  const linea = (t, fs, opt = {}) => {
+    const filas = partir(t, aw - (opt.sangria || 0), fs, opt.b ? 'bold' : '', fam, opt.i, 40);
+    for (const fl of filas){
+      if (y + fs * 1.3 > H - m - 20) nueva();
+      y += fs * 1.3;
+      S.push(`<text x="${f(m + (opt.sangria || 0))}" y="${f(y)}" font-size="${fs}"${opt.b ? ' font-weight="bold"' : ''}${opt.i ? ' font-style="italic"' : ''} fill="${opt.c || e.tinta}" font-family="${famCss}">${esc(fl)}</text>`);
+    }
+  };
+  nueva();
+  const gens = ['La persona', 'Padres', 'Abuelos', 'Bisabuelos', 'Tatarabuelos', 'Quintos abuelos', 'Sextos abuelos', 'Séptimos abuelos', 'Octavos abuelos', 'Novenos abuelos'];
+  let genAct = -1;
+  for (const [s, id] of ant){
+    const g = Math.floor(Math.log2(s));
+    if (g !== genAct){ genAct = g; if (y > H * 0.7) nueva(); y += 14; linea(`Generación ${g + 1} · ${gens[g] || ''}`, 16, {b:true, c:e.acento}); y += 2; S.push(`<line x1="${m}" y1="${f(y+4)}" x2="${f(W-m)}" y2="${f(y+4)}" stroke="${e.acento}" stroke-width="0.6"/>`); y += 6; }
+    if (y > H - m - 90) nueva();
+    pagDe.set(id, paginas.length);
+    y += 8;
+    linea(`${s}. ${completo(id)}`, 13.5, {b:true});
+    const p = P(id);
+    if (p[12] !== PUBLICA){ linea('Persona posiblemente viva: por privacidad solo se muestra su nombre.', 10, {i:true, c:e.linea, sangria:14}); continue; }
+    const det = p[13] || {};
+    const evs = det.ev && det.ev.length ? det.ev : [['Nacimiento', p[3], p[4], ''], ['Bautismo', p[5], '', ''], ['Defunción', p[6] === 'sí' ? '' : p[6], p[7], '']].filter(x => x[1] || x[2]);
+    for (const ev of evs){
+      const txt = [ev[1], ev[2], ev[3] && ev[3] !== 'Y' ? ev[3] : ''].filter(Boolean).join(', ');
+      if (!txt && ev[0] !== 'Defunción') continue;
+      linea(`${ev[0]}: ${txt || 'sí'}`, 10.5, {sangria:14});
+      if (ev[4]) ev[4].forEach(n => linea(n, 9.5, {i:true, sangria:28, c:e.acento}));
+    }
+    if (p[8] && !evs.some(x => /oficio|ocupaci/i.test(x[0]))) linea(`Oficio: ${p[8]}`, 10.5, {sangria:14});
+    const [pa, ma] = padres(id);
+    if (pa != null || ma != null) linea(`Padres: ${[pa, ma].filter(x => x != null).map(completo).join(' y ')}`, 10.5, {sangria:14});
+    for (const fm of familias(id)){
+      const c = conyugeEn(id, fm); const F = FA(fm);
+      const hs = hijosDe(fm);
+      const boda = [F[2], F[3]].filter(Boolean).join(', ');
+      if (c != null) linea(`Casado/a con ${completo(c)}${boda ? ' (' + boda + ')' : ''}`, 10.5, {sangria:14});
+      if (hs.length) linea(`Hijos: ${hs.map(h => nombreDe(h)).join(', ')}`, 10.5, {sangria:28});
+    }
+    (det.no || []).forEach(n => linea('Nota: ' + n, 9.5, {i:true, sangria:14}));
+    (det.so || []).forEach(n => linea('Fuente: ' + n, 9, {sangria:14, c:e.acento}));
+  }
+  // índice
+  nueva(); linea('Índice de nombres', 18, {b:true, c:e.acento}); y += 8;
+  const idx = [...pagDe.entries()].sort((a, b) => (apellidosDe(a[0]) + nombreDe(a[0])).localeCompare(apellidosDe(b[0]) + nombreDe(b[0]), 'es'));
+  for (const [id, pg] of idx){
+    if (y + 13 > H - m - 20) nueva();
+    y += 13;
+    S.push(`<text x="${m}" y="${f(y)}" font-size="10" fill="${e.tinta}" font-family="${famCss}">${esc(apellidosDe(id) + ', ' + nombreDe(id))}</text><text x="${f(W-m)}" y="${f(y)}" text-anchor="end" font-size="10" fill="${e.acento}" font-family="${famCss}">${pg}</text>`);
+  }
+  // numerar
+  const out = paginas.map((pg, i) => {
+    if (pg.lamina) return pg.lamina;
+    if (i > 0) pg.push(`<text x="${f(W/2)}" y="${f(H - m + 18)}" text-anchor="middle" font-size="9" fill="${e.acento}" font-family="${famCss}">${i + 1}</text>`);
+    return {W, H, cuerpo: pg.join(''), escala: 1, fsMin: 10};
+  });
+  return out;
+}
+
+/* ---------- Construcción general ---------- */
+function construir(o){
+  CLIP = 0;
+  const t = o.tipo;
+  if (t === 'libro') return {hojas: construirLibro(o)};
+  const G = t === 'ancestros' ? construirAncestros(o) : t === 'descendientes' ? construirDescendientes(o) : t === 'reloj' ? construirReloj(o)
+    : t === 'corbata' ? construirCorbata(o) : t === 'cercana' ? construirCercana(o) : t === 'todos' ? construirTodos(o)
+    : t === 'abanico' ? construirAbanico(o, false) : construirAbanico(o, true);
+  const L = lamina(G, o);
+  L.aviso = G.aviso || '';
+  L.titulo = o.titulo || G.titulo; L.tituloAuto = G.titulo; L.subAuto = G.subtitulo;
+  if (o.metodo === 'varias') return {hojas: trocear(L, o), grande: L};
+  return {hojas: [L], grande: L};
+}
+/* Varias hojas A4 con zona de solape y marcas para unirlas */
+function trocear(L, o){
+  const [a4w, a4h] = PAPELES.A4;
+  const mg = 22, sol = 14;           // margen sin imprimir y solape
+  const cuenta = (pw, ph) => { const uw = pw - 2 * mg, uh = ph - 2 * mg;
+    return [Math.max(1, Math.ceil((L.W - sol) / (uw - sol))), Math.max(1, Math.ceil((L.H - sol) / (uh - sol)))]; };
+  const [cv, fv] = cuenta(a4w, a4h), [ch, fh] = cuenta(a4h, a4w);
+  const apa = ch * fh < cv * fv || (ch * fh === cv * fv && L.W > L.H);   // la orientación que necesite menos hojas
+  const pw = apa ? a4h : a4w, ph = apa ? a4w : a4h;
+  const uw = pw - 2 * mg, uh = ph - 2 * mg;
+  const [cols, filas] = apa ? [ch, fh] : [cv, fv];
+  const hojas = [];
+  for (let r = 0; r < filas; r++) for (let c = 0; c < cols; c++){
+    const vx = c * (uw - sol), vy = r * (uh - sol);
+    const cid = 'tr' + r + '_' + c;
+    const cuerpo = `<rect width="${pw}" height="${ph}" fill="#fff"/>` +
+      `<svg x="${mg}" y="${mg}" width="${f(uw)}" height="${f(uh)}" viewBox="${f(vx)} ${f(vy)} ${f(uw)} ${f(uh)}" overflow="hidden">${L.cuerpo}</svg>` +
+      `<g stroke="#999" stroke-width="0.4">${[[mg, mg], [pw - mg, mg], [mg, ph - mg], [pw - mg, ph - mg]].map(([x, y]) => `<path d="M${x - 10},${y}H${x + 10}M${x},${y - 10}V${y + 10}"/>`).join('')}</g>` +
+      `<text x="${pw / 2}" y="${ph - 8}" text-anchor="middle" font-size="7" fill="#777" font-family="'Source Sans 3',Arial,sans-serif">Hoja ${r * cols + c + 1} de ${filas * cols} · fila ${r + 1}, columna ${c + 1} · las hojas se solapan ${Math.round(sol / 72 * 25.4)} mm para pegarlas</text>`;
+    hojas.push({W: pw, H: ph, cuerpo, escala: L.escala, fsMin: L.fsMin, trozo: true});
+  }
+  return hojas;
+}
+
+/* ---------- Vista previa ---------- */
+let ULTIMO = null, ZOOM = null;
+function actualizar(){
+  if (!D || PERSONA == null) return;
+  const o = O();
+  if (!tituloTocado) $('titulo').value = '';
+  let R;
+  try { R = construir(o); } catch(err){ console.error(err); $('aviso').textContent = 'No se ha podido dibujar este gráfico: ' + err.message; return; }
+  ULTIMO = {R, o};
+  if (!tituloTocado) $('titulo').placeholder = R.grande ? R.grande.tituloAuto : 'La familia de ' + completo(PERSONA);
+  if (!subtituloTocado) $('subtitulo').placeholder = R.grande ? (R.grande.subAuto || '') : '';
+  const L0 = R.grande || R.hojas[0];
+  const avisos = [];
+  if (L0.aviso) avisos.push(L0.aviso);
+  if (o.tipo !== 'libro' && L0.fsMin < 5) avisos.push(`Con este tamaño de papel la letra quedará muy pequeña (${L0.fsMin.toFixed(1)} pt). Elige un papel más grande, «Automático» o menos generaciones.`);
+  $('aviso').textContent = avisos.join(' ');
+  const mm = v => Math.round(v / 72 * 25.4 / 10);
+  $('info').textContent = (o.tipo === 'libro' ? `${R.hojas.length} páginas A4` : R.hojas.length > 1 ? `${R.hojas.length} hojas A4 (póster de ${mm(L0.W)} × ${mm(L0.H)} cm)` : `Hoja de ${mm(L0.W)} × ${mm(L0.H)} cm`);
+  const cont = $('lienzo'); cont.innerHTML = '';
+  const max = o.tipo === 'libro' ? 60 : 40;
+  R.hojas.slice(0, max).forEach(h => {
+    const d = document.createElement('div'); d.className = 'hoja';
+    d.dataset.w = h.W; d.dataset.h = h.H;
+    d.innerHTML = svgCompleto(h).replace(/<style>.*?<\/style>/, '');
+    cont.appendChild(d);
+  });
+  if (R.hojas.length > max) cont.insertAdjacentHTML('beforeend', `<p class="nota">… y ${R.hojas.length - max} hojas más (se incluyen en el PDF).</p>`);
+  aplicarZoom();
+  guardarURL(o);
+}
+function aplicarZoom(){
+  const cont = $('lienzo'); const disp = cont.clientWidth - 34, dispH = cont.clientHeight - 34;
+  for (const d of cont.querySelectorAll('.hoja')){
+    const w = +d.dataset.w, h = +d.dataset.h;
+    const z = ZOOM ?? Math.min(disp / w, (ULTIMO.R.hojas.length > 1 ? Infinity : dispH / h), 3);
+    d.style.width = (w * z) + 'px'; d.style.height = (h * z) + 'px';
+  }
+}
+$('z-mas').onclick = () => { ZOOM = (ZOOM ?? zoomActual()) * 1.35; aplicarZoom(); };
+$('z-menos').onclick = () => { ZOOM = (ZOOM ?? zoomActual()) / 1.35; aplicarZoom(); };
+$('z-ajustar').onclick = () => { ZOOM = null; aplicarZoom(); };
+function zoomActual(){ const d = $('lienzo').querySelector('.hoja'); return d ? d.clientWidth / +d.dataset.w : 1; }
+
+/* ---------- Interfaz ---------- */
+function montarInterfaz(){
+  $('tipos').innerHTML = TIPOS.map(([v, n], i) => `<label title="${esc(TIPOS[i][2])}"><input type="radio" name="tipo" value="${v}"${v === 'corbata' ? ' checked' : ''}><svg viewBox="0 0 54 38" stroke="#0f615d" stroke-width="1.3" fill="#d3e7e3">${ICONOS[v]}</svg>${n}</label>`).join('');
+  $('estilos').innerHTML = Object.entries(ESTILOS).map(([v, e]) => `<label><input type="radio" name="estilo" value="${v}"${v === 'pergamino' ? ' checked' : ''}><span class="mues" style="background:${e.fondo};border-color:${e.acento}"><i style="background:${e.a};border:1px solid ${e.linea}"></i><i style="background:${e.b};border:1px solid ${e.linea}"></i><i style="background:${e.res};border:1px solid ${e.linea}"></i></span>${e.nombre}</label>`).join('');
+  document.querySelectorAll('.panel input, .panel select').forEach(el => {
+    if (el.id === 'q') return;
+    el.addEventListener('change', () => { if (el.name === 'tipo') ajustarCampos(true); actualizarPronto(); });
+    if (el.type === 'text' && el.id !== 'q') el.addEventListener('input', () => { if (el.id === 'titulo') tituloTocado = !!el.value; if (el.id === 'subtitulo') subtituloTocado = !!el.value; actualizarPronto(); });
+  });
+  $('q').addEventListener('input', buscarPronto);
+  window.addEventListener('resize', () => { if (ZOOM == null) aplicarZoom(); });
+}
+let tA = 0; function actualizarPronto(){ clearTimeout(tA); tA = setTimeout(actualizar, 120); }
+const GEN_DEF = {corbata:[4, 2], cercana:[3, 2], ancestros:[5, 1], descendientes:[5, 4], reloj:[4, 3], circular:[6, 1], abanico:[6, 1], todos:[2, 2], libro:[5, 1]};
+function ajustarCampos(cambioTipo){
+  const t = O().tipo;
+  $('desc-tipo').textContent = TIPOS.find(x => x[0] === t)[2];
+  const usaGen = t !== 'descendientes' && t !== 'cercana', usaDesc = ['descendientes', 'reloj', 'corbata', 'todos'].includes(t);
+  $('c-gen').style.display = usaGen ? '' : 'none';
+  $('c-gendesc').style.display = usaDesc ? '' : 'none';
+  $('c-dir').style.display = ['ancestros', 'descendientes'].includes(t) ? '' : 'none';
+  $('c-apertura').style.display = t === 'abanico' ? '' : 'none';
+  $('c-conyuge').style.display = ['corbata', 'cercana'].includes(t) ? '' : 'none';
+  const maxG = {corbata:7, cercana:3, ancestros:10, reloj:6, circular:9, abanico:9, todos:5, libro:10}[t] || 8;
+  const etiquetas = t === 'todos' ? {2:'Desde los padres (hermanos)', 3:'Desde los abuelos (primos)', 4:'Desde los bisabuelos (primos segundos)', 5:'Desde los tatarabuelos'} : null;
+  const prev = +$('gen').value;
+  $('gen').innerHTML = Array.from({length: maxG - 1}, (_, i) => i + 2).map(g => `<option value="${g}">${etiquetas ? etiquetas[g] : g + ' generaciones'}</option>`).join('');
+  $('gen').value = cambioTipo || !prev ? GEN_DEF[t][0] : Math.min(prev, maxG);
+  if (t === 'cercana') $('gen').value = 3;
+  const prevD = +$('gendesc').value;
+  $('gendesc').innerHTML = (t === 'todos' ? [[2, 'Hasta los hijos de la persona'], [3, 'Hasta los nietos'], [1, 'Hasta la generación de la persona']] : Array.from({length: 9}, (_, i) => [i + 1, i === 0 ? 'Ninguna' : i === 1 ? 'Hijos' : i === 2 ? 'Hijos y nietos' : `${i} generaciones`]))
+    .map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+  $('gendesc').value = cambioTipo || !prevD ? GEN_DEF[t][1] : prevD;
+  if (t === 'descendientes' && +$('gendesc').value < 2) $('gendesc').value = 4;
+  if (t === 'circular' || t === 'abanico') { if ($('papel').value === 'A4' && cambioTipo) {} }
+}
+function elegirPersona(id, sinActualizar){
+  PERSONA = id;
+  const v = vida(id), p = P(id);
+  $('elegida').innerHTML = `<b>${esc(completo(id))}</b>${v ? ' · ' + esc(v) : ''}${p[4] ? ' · ' + esc(lugarCorto(p[4], 1)) : ''} <a href="./#p${id}" target="_blank" rel="noopener">ver ficha ›</a>`;
+  const cs = familias(id).map(fm => conyugeEn(id, fm)).filter(x => x != null);
+  $('conyuge').innerHTML = cs.map(c => `<option value="${c}">${esc(completo(c))}</option>`).join('') + `<option value="">Sin cónyuge (antepasados del padre y de la madre)</option>`;
+  $('resultados').innerHTML = ''; $('q').value = '';
+  tituloTocado = false; subtituloTocado = false; $('titulo').value = ''; $('subtitulo').value = '';
+  if (!sinActualizar) actualizar();
+}
+let IDX = null;
+function indice(){
+  IDX = [];
+  for (const [id, p] of Object.entries(D.p)){
+    if (p[0] == null || !visible(+id)) continue;
+    IDX.push([+id, norm(`${p[0]} ${p[1]} ${(p[11] || []).join(' ')}`), añoOrden(+id)]);
+  }
+}
+let tB = 0; function buscarPronto(){ clearTimeout(tB); tB = setTimeout(buscar, 150); }
+function buscar(){
+  const q = norm($('q').value).split(' ').filter(t => t.length > 0 && !['de','del','la','las','los','y'].includes(t));
+  const ul = $('resultados');
+  if (!q.length){ ul.innerHTML = ''; return; }
+  const r = [];
+  for (const [id, s, a] of IDX){
+    const pal = s.split(' ');
+    if (q.every(t => pal.some(w => w.startsWith(t)))) r.push([id, a]);
+    if (r.length > 400) break;
+  }
+  r.sort((x, y) => x[1] - y[1]);
+  ul.innerHTML = r.slice(0, 60).map(([id]) => { const p = P(id); const v = vida(id);
+    return `<li><button data-id="${id}">${esc(completo(id))}<small>${[v, lugarCorto(p[4] || p[7], 1)].filter(Boolean).map(esc).join(' · ') || (p[12] === PROTEGIDA ? 'datos protegidos' : '')}</small></button></li>`; }).join('')
+    || '<li style="padding:6px 9px">No se ha encontrado a nadie con ese nombre.</li>';
+  ul.querySelectorAll('button').forEach(b => b.onclick = () => elegirPersona(+b.dataset.id));
+}
+
+/* ---------- Enlace con las opciones ---------- */
+const CLAVES = ['tipo','estilo','datos','gen','gendesc','papel','orient','dir','apertura','colorear','resaltar','forma','letra','fondo','marco','tamletra'];
+function guardarURL(o){
+  const u = new URLSearchParams();
+  u.set('p', PERSONA); u.set('tipo', o.tipo); u.set('estilo', o.estiloId);
+  for (const k of ['datos','gen','gendesc','papel','orient','dir','apertura','colorear','resaltar','forma','letra','fondo','marco','tamletra']) if ($(k).value !== '') u.set(k, $(k).value);
+  for (const k of ['fotos','oficio','sosa','vacios','conyuges','estad','leyenda']) u.set(k, $(k).checked ? 1 : 0);
+  if (o.metodo === 'varias') u.set('metodo', 'varias');
+  if (o.conyuge != null) u.set('c', o.conyuge); else if (['corbata','cercana'].includes(o.tipo)) u.set('c', '');
+  if (tituloTocado) u.set('titulo', $('titulo').value); if (subtituloTocado) u.set('sub', $('subtitulo').value);
+  history.replaceState(null, '', '?' + u.toString());
+}
+function leerURL(){
+  const u = new URLSearchParams(location.search);
+  let id = u.has('p') ? +u.get('p') : null;
+  const m = location.hash.match(/^#p(\d+)$/); if (m) id = +m[1];
+  if (u.get('tipo')) { const r = document.querySelector(`input[name=tipo][value="${u.get('tipo')}"]`); if (r) r.checked = true; }
+  if (u.get('estilo')) { const r = document.querySelector(`input[name=estilo][value="${u.get('estilo')}"]`); if (r) r.checked = true; }
+  ajustarCampos(true);
+  for (const k of ['datos','gen','gendesc','papel','orient','dir','apertura','colorear','resaltar','forma','letra','fondo','marco','tamletra']) if (u.has(k)) $(k).value = u.get(k);
+  for (const k of ['fotos','oficio','sosa','vacios','conyuges','estad','leyenda']) if (u.has(k)) $(k).checked = u.get(k) === '1';
+  if (u.get('metodo') === 'varias') document.querySelector('input[name=metodo][value=varias]').checked = true;
+  return {id, c: u.has('c') ? u.get('c') : undefined, titulo: u.get('titulo'), sub: u.get('sub')};
+}
+
+/* ---------- Exportación ---------- */
+function cargarImagen(url){ return new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = mal; i.src = url; }); }
+async function prepararFotos(){
+  if (!O().fotos) return true;
+  let fallos = 0;
+  const urls = new Set(); document.querySelectorAll('#lienzo image').forEach(im => { const h = im.getAttribute('href'); if (h && !h.startsWith('data:')) urls.add(h); });
+  for (const u of urls){
+    if (FOTOS[u]) continue;
+    try { const r = await fetch(u, {mode:'cors', referrerPolicy:'no-referrer'}); const b = await r.blob();
+      FOTOS[u] = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(b); }); }
+    catch(e){ fallos++; }
+  }
+  return fallos === 0;
+}
+async function rasterizar(h, dpi, tile, cb){
+  // devuelve [{jpeg:Uint8Array, px,py,pw,ph (px)}] y tamaño total en px
+  const k = dpi / 72; const TW = Math.ceil(h.W * k), TH = Math.ceil(h.H * k);
+  const out = []; const T = tile || 3000;
+  const svgBase = svgCompleto(h).replace(/<image href="https?:[^"]*"[^>]*\/>/g, '');   // las fotos externas que no se pudieron copiar se quitan
+  for (let y = 0; y < TH; y += T) for (let x = 0; x < TW; x += T){
+    const w = Math.min(T + 2, TW - x), hh = Math.min(T + 2, TH - y);
+    const vb = [x / k, y / k, w / k, hh / k].map(v => v.toFixed(3));
+    const svg = svgBase.replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${vb.join(' ')}" width="${w}" height="${hh}"`);
+    const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+    const img = await cargarImagen(url); URL.revokeObjectURL(url);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, hh); cx.drawImage(img, 0, 0, w, hh);
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/jpeg', 0.9));
+    out.push({jpeg: new Uint8Array(await blob.arrayBuffer()), x, y, w, h: hh});
+    cv.width = cv.height = 0;
+    if (cb) cb();
+  }
+  return {tiles: out, TW, TH, k};
+}
+async function hacerPDF(hojas, dpiDe, progreso){
+  const enc = new TextEncoder(); const partes = []; let pos = 0; const offs = [];
+  const add = x => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); pos += b.length; };
+  add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const objs = [];        // cada objeto: función que lo escribe
+  let n = 2; const paginas = [];
+  let hecho = 0;
+  for (const h of hojas){
+    const r = await rasterizar(h, dpiDe(h), 3000, () => {});
+    hecho++; progreso(hecho, hojas.length);
+    const imgs = r.tiles.map(t => ({id: ++n, t}));
+    const cont = imgs.map((im, i) => {
+      const w = im.t.w / r.k, hh = im.t.h / r.k, x = im.t.x / r.k, y = h.H - im.t.y / r.k - hh;
+      return `q ${w.toFixed(3)} 0 0 ${hh.toFixed(3)} ${x.toFixed(3)} ${y.toFixed(3)} cm /I${i} Do Q`;
+    }).join('\n');
+    const cid = ++n, pid = ++n;
+    paginas.push(pid);
+    for (const im of imgs) objs.push([im.id, `<< /Type /XObject /Subtype /Image /Width ${im.t.w} /Height ${im.t.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.t.jpeg.length} >>\nstream\n`, im.t.jpeg, '\nendstream']);
+    objs.push([cid, `<< /Length ${enc.encode(cont).length} >>\nstream\n${cont}\nendstream`]);
+    objs.push([pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${h.W.toFixed(2)} ${h.H.toFixed(2)}] /Resources << /XObject << ${imgs.map((im, i) => `/I${i} ${im.id} 0 R`).join(' ')} >> >> /Contents ${cid} 0 R >>`]);
+  }
+  objs.push([1, `<< /Type /Catalog /Pages 2 0 R >>`]);
+  objs.push([2, `<< /Type /Pages /Kids [${paginas.map(p => p + ' 0 R').join(' ')}] /Count ${paginas.length} >>`]);
+  const info = ++n; objs.push([info, `<< /Title (${pdfTxt(ULTIMO.R.grande?.titulo || 'Libro familiar')}) /Creator (familiaberbel.org) /Producer (familiaberbel.org) >>`]);
+  objs.sort((a, b) => a[0] - b[0]);
+  for (const [id, ...cuerpo] of objs){ offs[id] = pos; add(`${id} 0 obj\n`); cuerpo.forEach(add); add('\nendobj\n'); }
+  const xref = pos;
+  let x = `xref\n0 ${n + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= n; i++) x += String(offs[i] || 0).padStart(10, '0') + ' 00000 n \n';
+  add(x + `trailer\n<< /Size ${n + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(partes, {type:'application/pdf'});
+}
+function pdfTxt(s){ return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7E]/g, '').replace(/[()\\]/g, '\\$&'); }
+function nombreArchivo(ext){
+  const o = O(); const t = TIPOS.find(x => x[0] === o.tipo)[1];
+  return `${t} - ${completo(PERSONA)}.${ext}`.replace(/[\\/:*?"<>|]/g, '');
+}
+function descargar(blob, nombre){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function ocupado(si, txt=''){ ['b-pdf','b-png','b-imp'].forEach(b => $(b).disabled = si); $('progreso').textContent = txt; }
+$('b-pdf').onclick = async () => {
+  if (!ULTIMO) return;
+  ocupado(true, 'Preparando el PDF…');
+  try {
+    const okF = await prepararFotos(); if (FOTOS && O().fotos) actualizar();
+    const hojas = ULTIMO.R.hojas;
+    const dpi = h => { const a = h.W * h.H; return a <= 700000 ? 220 : a <= 1500000 ? 200 : a <= 3000000 ? 170 : 140; };
+    const blob = await hacerPDF(hojas, dpi, (i, n) => $('progreso').textContent = `Preparando el PDF… ${Math.round(100 * i / n)} %`);
+    descargar(blob, nombreArchivo('pdf'));
+    ocupado(false, `✔ PDF descargado (${(blob.size / 1e6).toFixed(1)} MB)${okF ? '' : ' · algunas fotos no se han podido incluir'}`);
+    registrar('árbol descargado', completo(PERSONA), `${O().tipo} · PDF`, '#p' + PERSONA);
+  } catch(e){ console.error(e); ocupado(false, 'No se ha podido crear el PDF: ' + e.message); }
+};
+$('b-png').onclick = async () => {
+  if (!ULTIMO) return;
+  ocupado(true, 'Preparando la imagen…');
+  try {
+    await prepararFotos();
+    const h = ULTIMO.R.grande || ULTIMO.R.hojas[0];
+    const lado = Math.max(h.W, h.H); const dpi = Math.min(300, 72 * 5000 / lado);
+    const k = dpi / 72; const W = Math.round(h.W * k), H = Math.round(h.H * k);
+    const svg = svgCompleto(h).replace(/<image href="https?:[^"]*"[^>]*\/>/g, '').replace(/width="[^"]*pt" height="[^"]*pt"/, `width="${W}" height="${H}"`);
+    const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
+    const img = await cargarImagen(url); URL.revokeObjectURL(url);
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); cx.drawImage(img, 0, 0, W, H);
+    const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+    descargar(blob, nombreArchivo('png'));
+    ocupado(false, '✔ Imagen descargada');
+    registrar('árbol descargado', completo(PERSONA), `${O().tipo} · imagen`, '#p' + PERSONA);
+  } catch(e){ console.error(e); ocupado(false, 'No se ha podido crear la imagen: ' + e.message); }
+};
+$('b-imp').onclick = () => {
+  if (!ULTIMO) return;
+  const hojas = ULTIMO.R.hojas; const h0 = hojas[0];
+  const mm = v => (v / 72 * 25.4).toFixed(1);
+  let st = document.getElementById('st-imp'); if (!st){ st = document.createElement('style'); st.id = 'st-imp'; document.head.appendChild(st); }
+  st.textContent = `@page{size:${mm(h0.W)}mm ${mm(h0.H)}mm;margin:0} ${fuentesCSS()} #impresion .ph{width:${mm(h0.W)}mm;height:${mm(h0.H)}mm}`;
+  $('impresion').innerHTML = hojas.map(h => `<div class="ph">${svgCompleto(h).replace(/<style>.*?<\/style>/, '')}</div>`).join('');
+  registrar('árbol impreso', completo(PERSONA), O().tipo, '#p' + PERSONA);
+  setTimeout(() => window.print(), 300);
+};
+function enlace(){ return URL_BASE + 'arbol.html' + location.search; }
+$('b-enlace').onclick = async () => {
+  try { await navigator.clipboard.writeText(enlace()); $('progreso').textContent = '✔ Enlace copiado: quien lo abra verá este mismo árbol'; }
+  catch(e){ prompt('Copia este enlace:', enlace()); }
+};
+$('b-wa').onclick = () => {
+  const t = `Mira el árbol genealógico de ${completo(PERSONA)} en la web de la familia Berbel: ${enlace()}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  registrar('árbol compartido', completo(PERSONA), 'whatsapp', '#p' + PERSONA);
+};
+
+/* ---------- Inicio ---------- */
+(async function(){
+  montarInterfaz();
+  // tipografías
+  if (window.FUENTES){
+    const st = document.createElement('style'); st.textContent = fuentesCSS(); document.head.appendChild(st);
+    await Promise.all(['Crimson Text','Source Sans 3'].flatMap(fm => ['', 'bold ', 'italic '].map(v => document.fonts.load(`${v}12px "${fm}"`))));
+  }
+  try { await cargarDatos(); } catch(e){ $('elegida').textContent = 'No se han podido cargar los datos del árbol. Prueba a recargar la página.'; return; }
+  indice();
+  const u = leerURL();
+  let id = u.id != null && visible(u.id) ? u.id : null;
+  const ejemplo = id == null;
+  if (id == null){ const r = IDX.find(x => x[1].startsWith('gregorio berbel rodriguez')); id = r ? r[0] : IDX[0][0]; }
+  elegirPersona(id, true);
+  if (u.c !== undefined) $('conyuge').value = u.c;
+  if (u.titulo){ $('titulo').value = u.titulo; tituloTocado = true; }
+  if (u.sub){ $('subtitulo').value = u.sub; subtituloTocado = true; }
+  if (ejemplo) $('elegida').insertAdjacentHTML('afterbegin', '<small style="display:block;color:#6b6b66">Ejemplo — busca a tu antepasado aquí debajo:</small>');
+  actualizar();
+  registrar('visita árbol', document.referrer ? new URL(document.referrer).hostname : 'directo', '', ejemplo ? 'inicio' : '#p' + id);
+})();
+</script>
+</body>
+</html>
