@@ -351,7 +351,16 @@ def main():
     ap.add_argument("--excluir", default=str(Path(__file__).with_name("excluidos.txt")),
                     help="archivo con las personas que no deben aparecer (por defecto excluidos.txt)")
     ap.add_argument("--autonomo", action="store_true", help="crea también buscador_autonomo.html con los datos incluidos")
+    ap.add_argument("--completo", action="store_true",
+                    help="SOLO PARA LA ZONA PRIVADA: incluye a vivos y menores con todos sus datos. "
+                         "La salida no puede quedar dentro de la carpeta del buscador público.")
     a = ap.parse_args()
+    if a.completo:
+        publico = Path(__file__).resolve().parent
+        destino = Path(a.salida).resolve()
+        if destino == publico or publico in destino.parents:
+            sys.exit("--completo: la salida está dentro de la carpeta del buscador público "
+                     f"({publico}). Usa una ruta del repositorio privado de la zona de colaboradores.")
 
     regs = leer(a.gedcom)
     hoy = datetime.date.today().year
@@ -409,13 +418,20 @@ def main():
             p["estado"] = PROTEGIDA
         else:
             p["estado"] = MENOR
+    if a.completo:
+        # Zona privada: todos visibles salvo los excluidos a petición. Se marca quién está vivo.
+        vivos_zona = {x for x, p in personas.items() if p["estado"] in (PROTEGIDA, MENOR)}
+        for x, p in personas.items():
+            if p["estado"] != EXCLUIDA:
+                p["estado"] = PUBLICA
+        por_deduccion = 0
 
     # ---- Exportación (solo los campos permitidos por estado) ----
     pid = {x: i for i, x in enumerate(personas)}
     fid = {x: i for i, x in enumerate(familias)}
     P, F = {}, {}
     cuenta = {PUBLICA: 0, PROTEGIDA: 0, MENOR: 0, EXCLUIDA: 0}
-    limpiar = Limpiador()
+    limpiar = Limpiador() if not a.completo else SinLimpiar()
     limpiar.preparar_ocultos(f'{p["dado"]} {p["apell"]}' for p in personas.values()
                              if p["estado"] in (MENOR, EXCLUIDA) and p["dado"] and p["apell"])
     # Las asociaciones (padrinos, testigos) solo enlazan a personas públicas.
@@ -441,6 +457,7 @@ def main():
             if fuentes: det["so"] = fuentes
             if imgs: det["im"] = imgs
             if testigo: det["as"] = testigo
+            if a.completo and x in vivos_zona: det["vi"] = 1
             P[pid[x]].append(det)
         elif e == PROTEGIDA:
             P[pid[x]] = [p["dado"], p["apell"], None, "", "", "", "", "", "", famc, fams, [], e]
@@ -459,7 +476,14 @@ def main():
             if fuentes: det["so"] = fuentes
             F[fid[x]].append(det)
 
-    auditar(P, F)
+    if a.completo:
+        malos = [i for i, q in P.items() if q[12] == EXCLUIDA and (q[0] is not None or any(q[2:9]))]
+        if malos:
+            sys.exit(f"Personas excluidas con datos: {malos[:10]}")
+        print(f"MODO COMPLETO (zona privada): {len(vivos_zona)} personas vivas o menores con todos sus datos. "
+              "NO subir este archivo al repositorio público.")
+    else:
+        auditar(P, F)
 
     datos = {"actualizado": datetime.date.today().strftime("%d/%m/%Y"), "p": P, "f": F}
     out = json.dumps(datos, ensure_ascii=False, separators=(",", ":"))
@@ -484,6 +508,12 @@ def main():
         destino = Path(a.salida).with_name("buscador_autonomo.html")
         destino.write_text(html, encoding="utf-8")
         print(f"{destino}: {len(html) / 1e6:.1f} MB")
+
+class SinLimpiar:
+    """Zona privada: los textos se conservan tal cual."""
+    contactos = nombres = 0
+    def __call__(self, v): return v
+    def preparar_ocultos(self, nombres): pass
 
 def auditar(P, F):
     """Comprobación de seguridad: detiene la exportación si algún dato no permitido se cuela."""
