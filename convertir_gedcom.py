@@ -354,6 +354,8 @@ def main():
     ap.add_argument("--completo", action="store_true",
                     help="SOLO PARA LA ZONA PRIVADA: incluye a vivos y menores con todos sus datos. "
                          "La salida no puede quedar dentro de la carpeta del buscador público.")
+    ap.add_argument("--sin-menores", action="store_true",
+                    help="con --completo: los menores siguen ocultos (sección de colaboradores temporales)")
     a = ap.parse_args()
     if a.completo:
         publico = Path(__file__).resolve().parent
@@ -420,9 +422,10 @@ def main():
             p["estado"] = MENOR
     if a.completo:
         # Zona privada: todos visibles salvo los excluidos a petición. Se marca quién está vivo.
-        vivos_zona = {x for x, p in personas.items() if p["estado"] in (PROTEGIDA, MENOR)}
+        ocultos = (MENOR, EXCLUIDA) if a.sin_menores else (EXCLUIDA,)
+        vivos_zona = {x for x, p in personas.items() if p["estado"] in (PROTEGIDA, MENOR) and p["estado"] not in ocultos}
         for x, p in personas.items():
-            if p["estado"] != EXCLUIDA:
+            if p["estado"] not in ocultos:
                 p["estado"] = PUBLICA
         por_deduccion = 0
 
@@ -477,10 +480,10 @@ def main():
             F[fid[x]].append(det)
 
     if a.completo:
-        malos = [i for i, q in P.items() if q[12] == EXCLUIDA and (q[0] is not None or any(q[2:9]))]
+        malos = [i for i, q in P.items() if q[12] in (MENOR, EXCLUIDA) and (q[0] is not None or any(q[2:9]) or len(q) > 13)]
         if malos:
             sys.exit(f"Personas excluidas con datos: {malos[:10]}")
-        print(f"MODO COMPLETO (zona privada): {len(vivos_zona)} personas vivas o menores con todos sus datos. "
+        print(f"MODO COMPLETO (zona privada{', sin menores' if a.sin_menores else ''}): {len(vivos_zona)} personas vivas con todos sus datos. "
               "NO subir este archivo al repositorio público.")
     else:
         auditar(P, F)
