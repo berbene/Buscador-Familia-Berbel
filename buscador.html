@@ -134,16 +134,21 @@
   .trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
   footer{margin-top:30px;color:var(--mut);font-size:.8rem}
   @media (max-width:600px){form#f{grid-template-columns:1fr}.padres{grid-template-columns:1fr}.coment .dos{grid-template-columns:1fr}}
+  .zonaBtn{position:absolute;top:10px;right:12px;z-index:20;display:inline-flex;align-items:center;gap:4px;background:#0f615d;color:#fff!important;text-decoration:none;font:700 14px/1.2 Arial,Helvetica,sans-serif;padding:7px 14px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+  .zonaBtn:hover{background:#0a4744}
+  .zonaBtn .corto{display:none}
+  @media (max-width:600px){.zonaBtn{top:8px;right:8px;font-size:13px;padding:6px 11px}.zonaBtn .largo{display:none}.zonaBtn .corto{display:inline}}
 </style>
 </head>
 <body>
+<a class="zonaBtn" href="https://familiaberbel.org/zona-de-colaboradores/" title="Entrar en la zona privada de colaboradores o solicitar acceso"><span class="largo">🔐 Zona de colaboradores</span><span class="corto">🔐 Entrar</span></a>
 <div class="wrap">
-  <h1>Buscador de antepasados</h1>
+  <h1 style="padding-right:110px">Buscador de antepasados</h1>
   <p class="sub">Escribe el nombre y los apellidos de la persona que buscas. Si está en el árbol, verás a sus padres arriba y a sus hijos debajo. Pulsa en cualquier nombre para ver su ficha.</p>
   <a class="mapaAviso" href="apellido.html"><span>🗺️ <b>Nuevo:</b> ¿dónde viven hoy los Berbel? Descúbrelo en el mapa del apellido</span><span aria-hidden="true">→</span></a>
   <a class="mapaAviso arbolAviso" href="arbol.html"><span>🌳 <b>Nuevo:</b> crea gratis tu árbol genealógico (abanico, corbata, libro familiar…) y descárgalo en PDF</span><span aria-hidden="true">→</span></a>
   <a class="mapaAviso canalAviso" href="https://whatsapp.com/channel/0029VbEFPha5vKABoM6AaX2I" target="_blank" rel="noopener"><span>📲 <b>Síguenos en WhatsApp:</b> recibe en tu móvil los nuevos artículos, antepasados y fotos antiguas</span><span aria-hidden="true">→</span></a>
-  <p class="privacidad">🔒 <strong>Privacidad:</strong> de las personas que pueden estar vivas solo se muestra el nombre y sus vínculos familiares; de los menores de edad, ni siquiera el nombre. Si apareces en el árbol y quieres que se corrija o se retire tu nombre, pulsa sobre él y usa el formulario de tu ficha. <a id="enl-priv" href="#" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+  <p class="privacidad">🔒 <strong>Privacidad:</strong> de las personas que pueden estar vivas solo se muestra el nombre y sus vínculos familiares; de los menores de edad, ni siquiera el nombre. Si apareces en el árbol y quieres que se corrija o se retire tu nombre, pulsa sobre él y usa el formulario de tu ficha. ¿Eres de la familia o colaboras en la investigación? <a href="https://familiaberbel.org/zona-de-colaboradores/">Pide acceso a los datos completos en la zona de colaboradores</a>. <a id="enl-priv" href="#" target="_blank" rel="noopener">Política de privacidad</a>.</p>
 
   <form id="f" autocomplete="off">
     <label>Nombre de pila<input type="text" id="q-nom" placeholder="p. ej. José Antonio"></label>
