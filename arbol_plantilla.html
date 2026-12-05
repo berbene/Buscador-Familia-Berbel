@@ -165,7 +165,7 @@
       <label class="chk"><input type="checkbox" id="oficio"> Mostrar el oficio</label>
       <label class="chk"><input type="checkbox" id="sosa"> Numerar los antepasados (sistema Sosa-Stradonitz)</label>
       <label class="chk"><input type="checkbox" id="vacios" checked> Mostrar los huecos de antepasados desconocidos</label>
-      <label class="chk"><input type="checkbox" id="conyuges" checked> Mostrar cónyuges (en descendientes y dos apellidos)</label>
+      <label class="chk"><input type="checkbox" id="conyuges" checked> Mostrar cónyuges (en descendientes, dos apellidos y línea mitocondrial)</label>
       <label class="chk"><input type="checkbox" id="estad" checked> Añadir resumen (personas, generaciones, % de antepasados encontrados)</label>
       <label class="chk"><input type="checkbox" id="leyenda" checked> Añadir leyenda de colores</label>
     </details>
@@ -310,6 +310,7 @@ const TIPOS = [
   ['abanico','Abanico','Los antepasados en forma de abanico. Muy vistoso para enmarcar.'],
   ['todos','Todos en uno','Todos los parientes que descienden de los abuelos o bisabuelos: tíos, primos, sobrinos…'],
   ['apellidos','Dos apellidos','Dos líneas que se unen en la persona: a la izquierda, los varones que han traído el primer apellido; a la derecha, la madre y los varones de su familia que han traído el segundo apellido.'],
+  ['mitocondrial','Línea mitocondrial','La línea de madres de la persona: su madre, la madre de su madre, y así hasta la mujer más antigua conocida. Por ella llega el ADN mitocondrial (ADNmt), que todos, hombres y mujeres, heredamos solo de la madre.'],
   ['libro','Libro familiar','Un libro en PDF con portada, árbol, una ficha por antepasado (fechas, notas y fuentes) e índice de nombres.'],
 ];
 const ICONOS = {
@@ -322,6 +323,7 @@ const ICONOS = {
   abanico:'<path d="M27 34a5 5 0 0 1 0 0M10 34a17 17 0 0 1 34 0M16 34a11 11 0 0 1 22 0M22 34a5 5 0 0 1 10 0M27 17v12M15 22l8 8M39 22l-8 8" fill="none"/><path d="M4 34a23 23 0 0 1 46 0" fill="none"/>',
   todos:'<rect x="20" y="1" width="14" height="6"/><rect x="2" y="13" width="10" height="6"/><rect x="15" y="13" width="10" height="6"/><rect x="29" y="13" width="10" height="6"/><rect x="42" y="13" width="10" height="6"/><rect x="0" y="27" width="8" height="6"/><rect x="10" y="27" width="8" height="6"/><rect x="23" y="27" width="8" height="6"/><rect x="36" y="27" width="8" height="6"/><rect x="46" y="27" width="8" height="6"/>',
   apellidos:'<rect x="21" y="30" width="12" height="6"/><rect x="5" y="2" width="12" height="5"/><rect x="5" y="11" width="12" height="5"/><rect x="5" y="20" width="12" height="5"/><rect x="37" y="2" width="12" height="5"/><rect x="37" y="11" width="12" height="5"/><rect x="37" y="20" width="12" height="5"/><path d="M11 7v4M11 16v4M43 7v4M43 16v4M11 25v3h16v2M43 25v3H27" fill="none"/>',
+  mitocondrial:'<rect x="20" y="31" width="14" height="6"/><rect x="21" y="1" width="12" height="5"/><rect x="21" y="9" width="12" height="5"/><rect x="21" y="17" width="12" height="5"/><path d="M27 6v3M27 14v3M27 22v9" fill="none"/><circle cx="42" cy="12" r="3.5" fill="none"/><path d="M42 15.5v5M39.5 18h5" fill="none"/>',
   libro:'<path d="M4 6c8-3 15-2 23 3 8-5 15-6 23-3v27c-8-3-15-2-23 3-8-5-15-6-23-3z" fill="none"/><path d="M27 9v27" fill="none"/><path d="M9 13h12M9 18h12M9 23h9M33 13h12M33 18h12M33 23h9" fill="none"/>',
 };
 
@@ -831,6 +833,95 @@ function construirApellidos(o){
     aviso: !nI.length && !nD.length ? 'Esta persona no tiene padres en el árbol.' : ''};
 }
 
+/* Línea mitocondrial: madre, madre de la madre… (el ADNmt se hereda solo por vía materna) */
+function nombreGenF(g){
+  if (g === 1) return 'Madre';
+  if (g === 2) return 'Abuela materna';
+  if (g === 3) return 'Bisabuela';
+  if (g === 4) return 'Tatarabuela';
+  return `${g - 1}.ª abuela`;
+}
+function construirMitocondrial(o){
+  const S = [], e = o.est, k = o.k, W = 220 * k, vgap = 30 * k;
+  const maxG = o.gen - 1;
+  const L = []; let x = padres(PERSONA)[1];
+  while (x != null && L.length < maxG){ L.push(x); x = padres(x)[1]; }
+  const cortada = x != null;                 // la línea sigue pero no cabe en las generaciones elegidas
+  const raiz = caja(PERSONA, o, {ancho: W * 1.05, compacto: 0}); raiz.kids = []; raiz.foco = true; raiz.gen = 0; raiz.rama = 'm';
+  const nodos = L.map((id, i) => {
+    const hijo = i === 0 ? PERSONA : L[i - 1], padre = padres(hijo)[0];
+    const extra = o.conyuges && padre != null && completo(padre) !== 'N.' ? [`∞ ${completo(padre)}`] : [];
+    const n = caja(id, o, {ancho: W, compacto: 0, extra}); n.kids = []; n.rama = 'm'; n.gen = i + 1; return n;
+  });
+  // hueco por investigar encima de la mujer más antigua
+  let hueco = null;
+  if (!cortada && o.vacios){
+    const ult = L.length ? L[L.length - 1] : PERSONA;
+    hueco = {vacio: true, w: W, h: 34 * k, gen: L.length + 1, ult};
+  }
+  const cad = [raiz, ...nodos].concat(hueco ? [hueco] : []);
+  // reparto en columnas en zigzag cuando la línea es larga (sube la 1.ª, baja la 2.ª…), para aprovechar la hoja
+  const H = Math.max(...cad.map(n => n.h)), paso = H + vgap, anchoCol = W * 1.05 + 110 * k;
+  let nc = 1, mejor = 0;
+  for (let c = 1; c <= 4; c++){
+    const per = Math.ceil(cad.length / c); if (c > 1 && per < 4) break;
+    const esc_ = Math.min(1 / (c * anchoCol), 1.41 / (per * paso));
+    if (esc_ > mejor * 1.08){ mejor = esc_; nc = c; }
+  }
+  const per = Math.ceil(cad.length / nc);
+  cad.forEach((n, i) => {
+    const c = Math.floor(i / per), r = i % per, fila = c % 2 === 0 ? r : per - 1 - r;
+    const cx = c * anchoCol;
+    n.x = cx - n.w / 2; n.y = -fila * paso + (H - n.h) / 2; n.col = c;
+  });
+  // el «hilo» materno
+  const dl = [], dv = [], cxN = n => n.x + n.w / 2;
+  for (let i = 1; i < cad.length; i++){
+    const a = cad[i - 1], n = cad[i], d = n.vacio ? dv : dl;
+    if (a.col === n.col) d.push(a.col % 2 === 0 ? `M${f(cxN(a))},${f(a.y)}V${f(n.y + n.h)}` : `M${f(cxN(a))},${f(a.y + a.h)}V${f(n.y)}`);
+    else if (a.col % 2 === 0){ const yt = Math.min(a.y, n.y) - vgap * 0.6; d.push(`M${f(cxN(a))},${f(a.y)}V${f(yt)}H${f(cxN(n))}V${f(n.y)}`); }
+    else { const yb = Math.max(a.y + a.h, n.y + n.h) + vgap * 0.6; d.push(`M${f(cxN(a))},${f(a.y + a.h)}V${f(yb)}H${f(cxN(n))}V${f(n.y + n.h)}`); }
+  }
+  S.push(`<path d="${dl.join('')}" fill="none" stroke="${e.acento}" stroke-width="${f(2.4 * k)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  if (dv.length) S.push(`<path d="${dv.join('')}" fill="none" stroke="${e.acento}" stroke-width="${f(1.6 * k)}" stroke-dasharray="${f(4 * k)} ${f(3 * k)}" stroke-linejoin="round"/>`);
+  // rótulos de generación a la izquierda de cada caja
+  nodos.concat(hueco ? [hueco] : []).forEach(n => {
+    const fs = 8.4 * k;
+    S.push(`<text x="${f(n.x - 9 * k)}" y="${f(n.y + n.h / 2 + fs * 0.35)}" text-anchor="end" font-size="${f(fs)}" font-style="italic" fill="${e.acento}" font-family="${o.famCss}">${esc(nombreGenF(n.gen))}</text>`);
+  });
+  [raiz, ...nodos].forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  if (hueco){
+    dibujarCaja(hueco, hueco.x, hueco.y, o, S);
+    const fs = 9 * k;
+    S.push(`<text x="${f(cxN(hueco))}" y="${f(hueco.y + hueco.h / 2 + fs * 0.35)}" text-anchor="middle" font-size="${f(fs)}" font-style="italic" fill="${e.tinta}" opacity="0.7" font-family="${o.famCss}">${esc('Madre de ' + nombreDe(hueco.ult) + ': por investigar')}</text>`);
+  }
+  // cabecera
+  const topY = Math.min(...cad.map(n => n.y)) - 18 * k - (nc > 1 ? vgap * 0.6 : 0), cxT = (nc - 1) * anchoCol / 2;
+  S.push(`<text x="${f(cxT)}" y="${f(topY - 14 * k)}" text-anchor="middle" font-size="${f(15 * k)}" font-weight="bold" fill="${e.acento}" font-family="${o.famCss}">ADN mitocondrial</text>`);
+  S.push(`<text x="${f(cxT)}" y="${f(topY)}" text-anchor="middle" font-size="${f(9 * k)}" font-style="italic" fill="${e.tinta}" font-family="${o.famCss}">Pasa de madres a hijos e hijas; solo las hijas lo transmiten</text>`);
+  const B = limites(cad.filter(n => !n.vacio || o.vacios));
+  B.x0 -= 100 * k; B.x1 += 40 * k; B.y0 = topY - 32 * k; B.y1 += nc > 1 ? vgap * 0.8 : 0;
+  // estadística: cuántas personas del árbol comparten el ADNmt de la mujer más antigua
+  const matriarca = L.length ? L[L.length - 1] : null;
+  let comparten = 0;
+  if (matriarca != null){
+    const vistos = new Set(), pila = [matriarca];
+    while (pila.length){
+      const m = pila.pop();
+      for (const h of hijos(m)){ if (vistos.has(h)) continue; vistos.add(h); if (P(h)[2] === 'F') pila.push(h); }
+    }
+    comparten = vistos.size;
+  }
+  const año = matriarca != null ? añoCorto(P(matriarca)[3] || P(matriarca)[5]) : '';
+  const est = matriarca != null
+    ? `${L.length} generaciones de madres · ${comparten} descendientes de ${completo(matriarca)} heredaron su ADNmt`
+    : 'La madre de esta persona no está en el árbol';
+  return {S, caja: B, titulo: `La línea materna de ${completo(PERSONA)}`,
+    subtitulo: matriarca != null ? `De ${completo(matriarca)} a ${nombreDe(PERSONA)}: el ADN mitocondrial de madre en madre` : 'El ADN mitocondrial de madre en madre',
+    estad: est, leyenda: [[e.b, 'Línea de madres (ADN mitocondrial)']].concat(o.resaltar ? [[e.res, `Apellido ${o.resaltar}`]] : []),
+    aviso: matriarca == null ? 'La madre de esta persona no está en el árbol.' : ''};
+}
+
 function construirCercana(o){
   const S = [], e = o.est, k = o.k, W = 165 * k, gap = 14 * k, vgap = 46 * k;
   const C = (id, extra = {}) => { const n = caja(id, o, Object.assign({ancho: W, compacto: 0}, extra)); n.kids = []; return n; };
@@ -1244,7 +1335,7 @@ function construir(o){
   if (t === 'libro') return {hojas: construirLibro(o)};
   const G = t === 'ancestros' ? construirAncestros(o) : t === 'descendientes' ? construirDescendientes(o) : t === 'reloj' ? construirReloj(o)
     : t === 'corbata' ? construirCorbata(o) : t === 'cercana' ? construirCercana(o) : t === 'todos' ? construirTodos(o)
-    : t === 'abanico' ? construirAbanico(o, false) : t === 'apellidos' ? construirApellidos(o) : construirAbanico(o, true);
+    : t === 'abanico' ? construirAbanico(o, false) : t === 'apellidos' ? construirApellidos(o) : t === 'mitocondrial' ? construirMitocondrial(o) : construirAbanico(o, true);
   const L = lamina(G, o);
   L.aviso = G.aviso || '';
   L.titulo = o.titulo || G.titulo; L.tituloAuto = G.titulo; L.subAuto = G.subtitulo;
@@ -1331,7 +1422,7 @@ function montarInterfaz(){
   window.addEventListener('resize', () => { if (ZOOM == null) aplicarZoom(); });
 }
 let tA = 0; function actualizarPronto(){ clearTimeout(tA); tA = setTimeout(actualizar, 120); }
-const GEN_DEF = {corbata:[4, 2], cercana:[3, 2], ancestros:[5, 1], descendientes:[5, 4], reloj:[4, 3], circular:[6, 1], abanico:[6, 1], todos:[2, 2], libro:[5, 1], apellidos:[16, 1]};
+const GEN_DEF = {corbata:[4, 2], cercana:[3, 2], ancestros:[5, 1], descendientes:[5, 4], reloj:[4, 3], circular:[6, 1], abanico:[6, 1], todos:[2, 2], libro:[5, 1], apellidos:[16, 1], mitocondrial:[25, 1]};
 function ajustarCampos(cambioTipo){
   const t = O().tipo;
   $('desc-tipo').textContent = TIPOS.find(x => x[0] === t)[2];
@@ -1341,9 +1432,9 @@ function ajustarCampos(cambioTipo){
   $('c-dir').style.display = ['ancestros', 'descendientes'].includes(t) ? '' : 'none';
   $('c-apertura').style.display = t === 'abanico' ? '' : 'none';
   $('c-conyuge').style.display = ['corbata', 'cercana'].includes(t) ? '' : 'none';
-  const maxG = {corbata:7, cercana:3, ancestros:10, reloj:6, circular:9, abanico:9, todos:5, libro:10, apellidos:25}[t] || 8;
+  const maxG = {corbata:7, cercana:3, ancestros:10, reloj:6, circular:9, abanico:9, todos:5, libro:10, apellidos:25, mitocondrial:40}[t] || 8;
   const etiquetas = t === 'todos' ? {2:'Desde los padres (hermanos)', 3:'Desde los abuelos (primos)', 4:'Desde los bisabuelos (primos segundos)', 5:'Desde los tatarabuelos'} : null;
-  const etiq = g => etiquetas ? etiquetas[g] : t === 'apellidos' ? `Hasta ${g - 1} generaciones atrás` : g + ' generaciones';
+  const etiq = g => etiquetas ? etiquetas[g] : (t === 'apellidos' || t === 'mitocondrial') ? `Hasta ${g - 1} generaciones atrás` : g + ' generaciones';
   const prev = +$('gen').value;
   $('gen').innerHTML = Array.from({length: maxG - 1}, (_, i) => i + 2).map(g => `<option value="${g}">${etiq(g)}</option>`).join('');
   $('gen').value = cambioTipo || !prev ? GEN_DEF[t][0] : Math.min(prev, maxG);
