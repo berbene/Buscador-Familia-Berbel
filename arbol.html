@@ -165,7 +165,7 @@
       <label class="chk"><input type="checkbox" id="oficio"> Mostrar el oficio</label>
       <label class="chk"><input type="checkbox" id="sosa"> Numerar los antepasados (sistema Sosa-Stradonitz)</label>
       <label class="chk"><input type="checkbox" id="vacios" checked> Mostrar los huecos de antepasados desconocidos</label>
-      <label class="chk"><input type="checkbox" id="conyuges" checked> Mostrar cónyuges en los descendientes</label>
+      <label class="chk"><input type="checkbox" id="conyuges" checked> Mostrar cónyuges (en descendientes y dos apellidos)</label>
       <label class="chk"><input type="checkbox" id="estad" checked> Añadir resumen (personas, generaciones, % de antepasados encontrados)</label>
       <label class="chk"><input type="checkbox" id="leyenda" checked> Añadir leyenda de colores</label>
     </details>
@@ -309,6 +309,7 @@ const TIPOS = [
   ['circular','Circular','Los antepasados en círculos alrededor de la persona.'],
   ['abanico','Abanico','Los antepasados en forma de abanico. Muy vistoso para enmarcar.'],
   ['todos','Todos en uno','Todos los parientes que descienden de los abuelos o bisabuelos: tíos, primos, sobrinos…'],
+  ['apellidos','Dos apellidos','Dos líneas que se unen en la persona: a la izquierda, los varones que han traído el primer apellido; a la derecha, la madre y los varones de su familia que han traído el segundo apellido.'],
   ['libro','Libro familiar','Un libro en PDF con portada, árbol, una ficha por antepasado (fechas, notas y fuentes) e índice de nombres.'],
 ];
 const ICONOS = {
@@ -320,6 +321,7 @@ const ICONOS = {
   circular:'<circle cx="27" cy="19" r="5"/><circle cx="27" cy="19" r="11" fill="none"/><circle cx="27" cy="19" r="17" fill="none"/><path d="M27 2v34M10 19h34" fill="none"/>',
   abanico:'<path d="M27 34a5 5 0 0 1 0 0M10 34a17 17 0 0 1 34 0M16 34a11 11 0 0 1 22 0M22 34a5 5 0 0 1 10 0M27 17v12M15 22l8 8M39 22l-8 8" fill="none"/><path d="M4 34a23 23 0 0 1 46 0" fill="none"/>',
   todos:'<rect x="20" y="1" width="14" height="6"/><rect x="2" y="13" width="10" height="6"/><rect x="15" y="13" width="10" height="6"/><rect x="29" y="13" width="10" height="6"/><rect x="42" y="13" width="10" height="6"/><rect x="0" y="27" width="8" height="6"/><rect x="10" y="27" width="8" height="6"/><rect x="23" y="27" width="8" height="6"/><rect x="36" y="27" width="8" height="6"/><rect x="46" y="27" width="8" height="6"/>',
+  apellidos:'<rect x="21" y="30" width="12" height="6"/><rect x="5" y="2" width="12" height="5"/><rect x="5" y="11" width="12" height="5"/><rect x="5" y="20" width="12" height="5"/><rect x="37" y="2" width="12" height="5"/><rect x="37" y="11" width="12" height="5"/><rect x="37" y="20" width="12" height="5"/><path d="M11 7v4M11 16v4M43 7v4M43 16v4M11 25v3h16v2M43 25v3H27" fill="none"/>',
   libro:'<path d="M4 6c8-3 15-2 23 3 8-5 15-6 23-3v27c-8-3-15-2-23 3-8-5-15-6-23-3z" fill="none"/><path d="M27 9v27" fill="none"/><path d="M9 13h12M9 18h12M9 23h9M33 13h12M33 18h12M33 23h9" fill="none"/>',
 };
 
@@ -742,6 +744,93 @@ function construirCorbata(o){
     subtitulo: '', estad: `${est.hallados} antepasados${cuentaH ? ` · ${cuentaH} descendientes` : ''}`,
     leyenda: cony != null ? [[o.est.a, `Familia de ${nombreDe(PERSONA)}`], [o.est.b, `Familia de ${nombreDe(cony)}`]].concat(o.resaltar ? [[o.est.res, `Apellido ${o.resaltar}`]] : []) : leyendaRama(o)};
 }
+/* Dos apellidos: la línea de varones del primer apellido (izquierda) y la del segundo (derecha), que se unen en la persona */
+function dividirApellidos(id){
+  const ap = apellidosDe(id).trim(); if (!ap) return ['', ''];
+  const [pa] = padres(id);
+  if (pa != null){
+    const a = ap.split(/\s+/), b = apellidosDe(pa).split(/\s+/); let i = 0;
+    while (i < a.length && i < b.length && norm(a[i]) === norm(b[i])) i++;
+    if (i > 0 && i < a.length) return [a.slice(0, i).join(' '), a.slice(i).join(' ')];
+  }
+  const partes = ap.split(/\s+/);
+  const n = partes.findIndex((w, j) => j > 0 && !/^(de|del|la|las|los|y|i)$/i.test(partes[j - 1]) && !/^(de|del|la|las|los|y|i)$/i.test(w));
+  return n > 0 ? [partes.slice(0, n).join(' '), partes.slice(n).join(' ')] : [ap, ''];
+}
+function nombreGen(g, lado){
+  const m = lado === 'm' ? ' materno' : '';
+  if (g === 1) return lado === 'm' ? 'Madre' : 'Padre';
+  if (g === 2) return 'Abuelo' + m;
+  if (g === 3) return 'Bisabuelo' + m;
+  if (g === 4) return 'Tatarabuelo' + m;
+  return `${g - 1}.º abuelo${m}`;
+}
+function construirApellidos(o){
+  const S = [], e = o.est, k = o.k, W = 200 * k, gapC = 120 * k, vgap = 26 * k;
+  const maxG = o.gen - 1;
+  const [pa, ma] = padres(PERSONA);
+  const linea = inicio => { const L = []; let x = inicio; while (x != null && L.length < maxG){ L.push(x); x = padres(x)[0]; } return L; };
+  const izq = linea(pa), der = ma != null ? [ma].concat(linea(padres(ma)[0])).slice(0, maxG) : [];
+  const [ap1, ap2] = dividirApellidos(PERSONA);
+  // cónyuge de cada eslabón: el otro progenitor del eslabón de abajo
+  const conyugeDe = (L, i, base) => { const hijo = i === 0 ? base : L[i - 1]; const [p, m] = padres(hijo); return L[i] === p ? m : p; };
+  const caja2 = (id, rama, g, conyuge) => {
+    const extra = o.conyuges && conyuge != null && g > 1 && completo(conyuge) !== 'N.' ? [`∞ ${completo(conyuge)}`] : [];
+    const n = caja(id, o, {ancho: W, compacto: 0, extra}); n.kids = []; n.rama = rama; n.gen = g; return n;
+  };
+  const nI = izq.map((id, i) => caja2(id, 'p', i + 1, conyugeDe(izq, i, PERSONA)));
+  const nD = der.map((id, i) => caja2(id, 'm', i + 1, i === 0 ? null : conyugeDe(der, i, PERSONA)));
+  const raiz = caja(PERSONA, o, {ancho: W * 1.1, compacto: 0}); raiz.kids = []; raiz.foco = true; raiz.gen = 0;
+  // filas por generación, de abajo arriba
+  const filas = Math.max(nI.length, nD.length);
+  const altoFila = g => Math.max(nI[g - 1]?.h || 0, nD[g - 1]?.h || 0);
+  const xI = -gapC / 2 - W, xD = gapC / 2;
+  raiz.x = -raiz.w / 2; raiz.y = 0;
+  let y = -60 * k;
+  for (let g = 1; g <= filas; g++){
+    const h = altoFila(g); y -= h;
+    if (nI[g - 1]){ const n = nI[g - 1]; n.x = xI; n.y = y + (h - n.h); }
+    if (nD[g - 1]){ const n = nD[g - 1]; n.x = xD; n.y = y + (h - n.h); }
+    y -= vgap;
+  }
+  // líneas
+  const d = [], lw = f(1.6 * k);
+  const columna = L => { for (let i = 1; i < L.length; i++) d.push(`M${f(L[i].x + L[i].w / 2)},${f(L[i].y + L[i].h)}V${f(L[i - 1].y)}`); };
+  columna(nI); columna(nD);
+  const unir = (n, lado) => {
+    if (!n) return;
+    const cx = n.x + n.w / 2, yb = n.y + n.h, ym = -30 * k, xr = raiz.x + raiz.w / 2 + (lado === 'p' ? -raiz.w * 0.18 : raiz.w * 0.18);
+    d.push(`M${f(cx)},${f(yb)}V${f(ym)}H${f(xr)}V${f(raiz.y)}`);
+  };
+  unir(nI[0], 'p'); unir(nD[0], 'm');
+  S.push(`<path d="${d.join('')}" fill="none" stroke="${e.acento}" stroke-width="${lw}" stroke-linecap="round"/>`);
+  // rótulos de generación por fuera de cada columna
+  const rot = (n, lado) => {
+    const fs = 8.2 * k, x = lado === 'p' ? n.x - 8 * k : n.x + n.w + 8 * k;
+    S.push(`<text x="${f(x)}" y="${f(n.y + n.h / 2 + fs * 0.35)}" text-anchor="${lado === 'p' ? 'end' : 'start'}" font-size="${f(fs)}" font-style="italic" fill="${e.acento}" font-family="${o.famCss}">${esc(nombreGen(n.gen, lado))}</text>`);
+  };
+  nI.forEach(n => rot(n, 'p')); nD.forEach(n => rot(n, 'm'));
+  // cabeceras de columna
+  const topY = Math.min(0, ...nI.concat(nD).map(n => n.y)) - 18 * k;
+  const cab = (x, txt, sub) => {
+    S.push(`<text x="${f(x)}" y="${f(topY - 14 * k)}" text-anchor="middle" font-size="${f(15 * k)}" font-weight="bold" fill="${e.acento}" font-family="${o.famCss}">${esc(txt)}</text>`);
+    S.push(`<text x="${f(x)}" y="${f(topY)}" text-anchor="middle" font-size="${f(9 * k)}" font-style="italic" fill="${e.tinta}" font-family="${o.famCss}">${esc(sub)}</text>`);
+  };
+  if (nI.length) cab(xI + W / 2, ap1 || 'Primer apellido', 'Primer apellido · línea paterna');
+  if (nD.length) cab(xD + W / 2, ap2 || 'Segundo apellido', 'Segundo apellido · línea materna');
+  const todos = [raiz, ...nI, ...nD];
+  todos.forEach(n => dibujarCaja(n, n.x, n.y, o, S));
+  const L = limites(todos);
+  L.x0 -= 95 * k; L.x1 += 95 * k; L.y0 = topY - 32 * k;
+  const viejo = l => { const ult = l[l.length - 1]; return ult ? añoCorto(P(ult)[3] || P(ult)[5]) : ''; };
+  const est = [nI.length ? `${ap1 || 'primer apellido'}: ${nI.length} generaciones${viejo(izq) ? ' (desde ' + viejo(izq) + ')' : ''}` : '',
+               nD.length ? `${ap2 || 'segundo apellido'}: ${nD.length} generaciones${viejo(der) ? ' (desde ' + viejo(der) + ')' : ''}` : ''].filter(Boolean).join(' · ');
+  return {S, caja: L, titulo: `Los dos apellidos de ${completo(PERSONA)}`,
+    subtitulo: [ap1, ap2].filter(Boolean).length === 2 ? `Cómo llegaron hasta hoy los apellidos ${ap1} y ${ap2}` : 'Las líneas de sus dos apellidos',
+    estad: est || 'No hay antepasados en el árbol', leyenda: [[e.a, `Línea del primer apellido${ap1 ? ' (' + ap1 + ')' : ''}`], [e.b, `Línea del segundo apellido${ap2 ? ' (' + ap2 + ')' : ''}`]].concat(o.resaltar ? [[e.res, `Apellido ${o.resaltar}`]] : []),
+    aviso: !nI.length && !nD.length ? 'Esta persona no tiene padres en el árbol.' : ''};
+}
+
 function construirCercana(o){
   const S = [], e = o.est, k = o.k, W = 165 * k, gap = 14 * k, vgap = 46 * k;
   const C = (id, extra = {}) => { const n = caja(id, o, Object.assign({ancho: W, compacto: 0}, extra)); n.kids = []; return n; };
@@ -1155,7 +1244,7 @@ function construir(o){
   if (t === 'libro') return {hojas: construirLibro(o)};
   const G = t === 'ancestros' ? construirAncestros(o) : t === 'descendientes' ? construirDescendientes(o) : t === 'reloj' ? construirReloj(o)
     : t === 'corbata' ? construirCorbata(o) : t === 'cercana' ? construirCercana(o) : t === 'todos' ? construirTodos(o)
-    : t === 'abanico' ? construirAbanico(o, false) : construirAbanico(o, true);
+    : t === 'abanico' ? construirAbanico(o, false) : t === 'apellidos' ? construirApellidos(o) : construirAbanico(o, true);
   const L = lamina(G, o);
   L.aviso = G.aviso || '';
   L.titulo = o.titulo || G.titulo; L.tituloAuto = G.titulo; L.subAuto = G.subtitulo;
@@ -1242,7 +1331,7 @@ function montarInterfaz(){
   window.addEventListener('resize', () => { if (ZOOM == null) aplicarZoom(); });
 }
 let tA = 0; function actualizarPronto(){ clearTimeout(tA); tA = setTimeout(actualizar, 120); }
-const GEN_DEF = {corbata:[4, 2], cercana:[3, 2], ancestros:[5, 1], descendientes:[5, 4], reloj:[4, 3], circular:[6, 1], abanico:[6, 1], todos:[2, 2], libro:[5, 1]};
+const GEN_DEF = {corbata:[4, 2], cercana:[3, 2], ancestros:[5, 1], descendientes:[5, 4], reloj:[4, 3], circular:[6, 1], abanico:[6, 1], todos:[2, 2], libro:[5, 1], apellidos:[16, 1]};
 function ajustarCampos(cambioTipo){
   const t = O().tipo;
   $('desc-tipo').textContent = TIPOS.find(x => x[0] === t)[2];
@@ -1252,10 +1341,11 @@ function ajustarCampos(cambioTipo){
   $('c-dir').style.display = ['ancestros', 'descendientes'].includes(t) ? '' : 'none';
   $('c-apertura').style.display = t === 'abanico' ? '' : 'none';
   $('c-conyuge').style.display = ['corbata', 'cercana'].includes(t) ? '' : 'none';
-  const maxG = {corbata:7, cercana:3, ancestros:10, reloj:6, circular:9, abanico:9, todos:5, libro:10}[t] || 8;
+  const maxG = {corbata:7, cercana:3, ancestros:10, reloj:6, circular:9, abanico:9, todos:5, libro:10, apellidos:25}[t] || 8;
   const etiquetas = t === 'todos' ? {2:'Desde los padres (hermanos)', 3:'Desde los abuelos (primos)', 4:'Desde los bisabuelos (primos segundos)', 5:'Desde los tatarabuelos'} : null;
+  const etiq = g => etiquetas ? etiquetas[g] : t === 'apellidos' ? `Hasta ${g - 1} generaciones atrás` : g + ' generaciones';
   const prev = +$('gen').value;
-  $('gen').innerHTML = Array.from({length: maxG - 1}, (_, i) => i + 2).map(g => `<option value="${g}">${etiquetas ? etiquetas[g] : g + ' generaciones'}</option>`).join('');
+  $('gen').innerHTML = Array.from({length: maxG - 1}, (_, i) => i + 2).map(g => `<option value="${g}">${etiq(g)}</option>`).join('');
   $('gen').value = cambioTipo || !prev ? GEN_DEF[t][0] : Math.min(prev, maxG);
   if (t === 'cercana') $('gen').value = 3;
   const prevD = +$('gendesc').value;
